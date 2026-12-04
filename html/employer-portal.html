@@ -115,6 +115,21 @@
       box-shadow: var(--shadow-elevation);
       min-width: 0;
     }
+    .section-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+    }
+    .collapsible-form-wrap {
+      margin-top: 1.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border-color, #e2e8f0);
+    }
+    .collapsible-form-wrap.collapsed {
+      display: none;
+    }
     .form-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -187,15 +202,16 @@
       flex-shrink: 0;
     }
     .btn-primary-portal {
-      padding: 0.78rem 1.4rem;
+      padding: 0.72rem 1.25rem;
       border-radius: 10px;
       border: none;
       background: #2557a7;
       color: #ffffff;
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       cursor: pointer;
       transition: background 0.15s ease;
+      white-space: nowrap;
     }
     .btn-primary-portal:hover {
       background: #1d4ed8;
@@ -209,6 +225,7 @@
       font-weight: 600;
       font-size: 0.88rem;
       cursor: pointer;
+      white-space: nowrap;
     }
     .posted-job-item {
       padding: 1.1rem 1.2rem;
@@ -313,7 +330,8 @@
       .form-grid {
         grid-template-columns: 1fr;
       }
-      .hero-back-btn {
+      .hero-back-btn,
+      #toggle-job-form-btn {
         width: 100%;
       }
     }
@@ -349,126 +367,135 @@
       <a href="../jobs.html" class="hero-back-btn">&larr; View Job Board &amp; Map</a>
     </section>
 
-    <!-- Post / Edit a Job Section -->
+    <!-- Collapsible Post / Edit a Job Section -->
     <section id="post-job-section" class="portal-card">
-      <h2 id="job-form-heading" style="margin: 0 0 0.3rem; font-size: 1.25rem; font-weight: 800;">Post a New Job</h2>
-      <p style="margin: 0 0 1.25rem; font-size: 0.86rem; color: var(--text-secondary, #475569);">
-        Each job is linked to your signed-in account so only you can edit or delete your own posts.
-      </p>
-
-      <form id="post-job-form" class="form-grid">
-        <div class="form-field">
-          <label for="job-title">Job Title *</label>
-          <input type="text" id="job-title" required placeholder="e.g., Junior Frontend Developer" />
+      <div class="section-top-bar">
+        <div>
+          <h2 id="job-form-heading" style="margin: 0 0 0.25rem; font-size: 1.25rem; font-weight: 800;">Post a New Job</h2>
+          <p style="margin: 0; font-size: 0.86rem; color: var(--text-secondary, #475569);">
+            Each job is linked to your signed-in account so only you can edit or delete your own posts.
+          </p>
         </div>
+        <button id="toggle-job-form-btn" type="button" class="btn-primary-portal" aria-expanded="false" aria-controls="collapsible-job-form">
+          + Post a New Job
+        </button>
+      </div>
 
-        <div class="form-field">
-          <label for="job-company">Company Name *</label>
-          <input type="text" id="job-company" required placeholder="e.g., Cebu Tech Solutions" />
-        </div>
+      <div id="collapsible-job-form" class="collapsible-form-wrap collapsed">
+        <form id="post-job-form" class="form-grid">
+          <div class="form-field">
+            <label for="job-title">Job Title *</label>
+            <input type="text" id="job-title" required placeholder="e.g., Junior Frontend Developer" />
+          </div>
 
-        <div class="form-field full-width">
-          <label for="job-actual-location">Actual Location (Paste Coordinates or Google Maps Link) *</label>
-          <input
-            type="text"
-            id="job-actual-location"
-            required
-            placeholder="e.g., 10.3089, 124.0016 or Google Maps link"
-          />
-          <span id="coord-preview" class="coord-preview"></span>
-        </div>
+          <div class="form-field">
+            <label for="job-company">Company Name *</label>
+            <input type="text" id="job-company" required placeholder="e.g., Cebu Tech Solutions" />
+          </div>
 
-        <div class="form-field">
-          <label for="job-location-label">Location Label / Area Name *</label>
-          <input type="text" id="job-location-label" required placeholder="e.g., Mactan Newtown, Lapu-Lapu City" />
-        </div>
+          <div class="form-field full-width">
+            <label for="job-actual-location">Actual Location (Paste Coordinates or Google Maps Link) *</label>
+            <input
+              type="text"
+              id="job-actual-location"
+              required
+              placeholder="e.g., 10.3089, 124.0016 or Google Maps link"
+            />
+            <span id="coord-preview" class="coord-preview"></span>
+          </div>
 
-        <div class="form-field">
-          <label for="job-hub-preset">Coordinate Preset Fallback (Optional)</label>
-          <select id="job-hub-preset">
-            <option value="">-- Select only if pasting a text address without numbers --</option>
-            <option value="10.3308,123.9063" data-label="Cebu IT Park, Lahug">Cebu IT Park, Lahug (10.3308, 123.9063)</option>
-            <option value="10.3089,124.0016" data-label="Mactan Newtown, Lapu-Lapu City">Mactan Newtown, Lapu-Lapu (10.3089, 124.0016)</option>
-            <option value="10.3181,123.9056" data-label="Cebu Business Park, Ayala">Cebu Business Park, Ayala (10.3181, 123.9056)</option>
-            <option value="10.3333,123.9333" data-label="Mandaue City Centro">Mandaue City Centro (10.3333, 123.9333)</option>
-            <option value="10.3236,123.9794" data-label="MEPZ 1, Lapu-Lapu City">MEPZ 1, Lapu-Lapu (10.3236, 123.9794)</option>
-          </select>
-        </div>
+          <div class="form-field">
+            <label for="job-location-label">Location Label / Area Name *</label>
+            <input type="text" id="job-location-label" required placeholder="e.g., Mactan Newtown, Lapu-Lapu City" />
+          </div>
 
-        <div class="form-field">
-          <label for="job-salary-min">Minimum Monthly Salary (PHP) *</label>
-          <input type="number" id="job-salary-min" min="0" step="500" required placeholder="e.g., 18000" />
-        </div>
+          <div class="form-field">
+            <label for="job-hub-preset">Coordinate Preset Fallback (Optional)</label>
+            <select id="job-hub-preset">
+              <option value="">-- Select only if pasting a text address without numbers --</option>
+              <option value="10.3308,123.9063" data-label="Cebu IT Park, Lahug">Cebu IT Park, Lahug (10.3308, 123.9063)</option>
+              <option value="10.3089,124.0016" data-label="Mactan Newtown, Lapu-Lapu City">Mactan Newtown, Lapu-Lapu (10.3089, 124.0016)</option>
+              <option value="10.3181,123.9056" data-label="Cebu Business Park, Ayala">Cebu Business Park, Ayala (10.3181, 123.9056)</option>
+              <option value="10.3333,123.9333" data-label="Mandaue City Centro">Mandaue City Centro (10.3333, 123.9333)</option>
+              <option value="10.3236,123.9794" data-label="MEPZ 1, Lapu-Lapu City">MEPZ 1, Lapu-Lapu (10.3236, 123.9794)</option>
+            </select>
+          </div>
 
-        <div class="form-field">
-          <label for="job-salary-max">Maximum Monthly Salary (PHP) *</label>
-          <input type="number" id="job-salary-max" min="0" step="500" required placeholder="e.g., 25000" />
-        </div>
+          <div class="form-field">
+            <label for="job-salary-min">Minimum Monthly Salary (PHP) *</label>
+            <input type="number" id="job-salary-min" min="0" step="500" required placeholder="e.g., 18000" />
+          </div>
 
-        <div class="form-field">
-          <label for="job-setup">Work Setup</label>
-          <select id="job-setup">
-            <option value="onsite">On-site</option>
-            <option value="hybrid">Hybrid</option>
-            <option value="remote">Remote</option>
-          </select>
-        </div>
+          <div class="form-field">
+            <label for="job-salary-max">Maximum Monthly Salary (PHP) *</label>
+            <input type="number" id="job-salary-max" min="0" step="500" required placeholder="e.g., 25000" />
+          </div>
 
-        <div class="form-field">
-          <label for="job-type">Employment Type</label>
-          <select id="job-type">
-            <option value="full-time">Full-time</option>
-            <option value="part-time">Part-time</option>
-          </select>
-        </div>
+          <div class="form-field">
+            <label for="job-setup">Work Setup</label>
+            <select id="job-setup">
+              <option value="onsite">On-site</option>
+              <option value="hybrid">Hybrid</option>
+              <option value="remote">Remote</option>
+            </select>
+          </div>
 
-        <div class="form-field">
-          <label for="job-min-age">Minimum Age Requirement</label>
-          <input type="number" id="job-min-age" min="15" max="65" value="18" />
-        </div>
+          <div class="form-field">
+            <label for="job-type">Employment Type</label>
+            <select id="job-type">
+              <option value="full-time">Full-time</option>
+              <option value="part-time">Part-time</option>
+            </select>
+          </div>
 
-        <div class="form-field">
-          <label for="job-apply-email">HR / Application Email</label>
-          <input type="email" id="job-apply-email" placeholder="e.g., hr@company.ph" />
-        </div>
+          <div class="form-field">
+            <label for="job-min-age">Minimum Age Requirement</label>
+            <input type="number" id="job-min-age" min="15" max="65" value="18" />
+          </div>
 
-        <div class="form-field full-width">
-          <label class="checkbox-field" for="job-student-friendly">
-            <input type="checkbox" id="job-student-friendly" />
-            <span>
-              <strong>Student-Friendly Role</strong>
-              <span style="display: block; font-size: 0.78rem; font-weight: 500; color: var(--text-secondary, #475569); margin-top: 0.15rem;">
-                Open to students, part-time shifts, internships/OJT, or schedules flexible around classes.
+          <div class="form-field">
+            <label for="job-apply-email">HR / Application Email</label>
+            <input type="email" id="job-apply-email" placeholder="e.g., hr@company.ph" />
+          </div>
+
+          <div class="form-field full-width">
+            <label class="checkbox-field" for="job-student-friendly">
+              <input type="checkbox" id="job-student-friendly" />
+              <span>
+                <strong>Student-Friendly Role</strong>
+                <span style="display: block; font-size: 0.78rem; font-weight: 500; color: var(--text-secondary, #475569); margin-top: 0.15rem;">
+                  Open to students, part-time shifts, internships/OJT, or schedules flexible around classes.
+                </span>
               </span>
-            </span>
-          </label>
-        </div>
+            </label>
+          </div>
 
-        <div class="form-field">
-          <label for="job-requirements">Requirements (comma-separated)</label>
-          <input type="text" id="job-requirements" placeholder="e.g., HTML/CSS, Good communication" />
-        </div>
+          <div class="form-field">
+            <label for="job-requirements">Requirements (comma-separated)</label>
+            <input type="text" id="job-requirements" placeholder="e.g., HTML/CSS, Good communication" />
+          </div>
 
-        <div class="form-field">
-          <label for="job-perks">Benefits &amp; Perks (comma-separated)</label>
-          <input type="text" id="job-perks" placeholder="e.g., HMO, Meal allowance, Shuttle" />
-        </div>
+          <div class="form-field">
+            <label for="job-perks">Benefits &amp; Perks (comma-separated)</label>
+            <input type="text" id="job-perks" placeholder="e.g., HMO, Meal allowance, Shuttle" />
+          </div>
 
-        <div class="form-field full-width">
-          <label for="job-description">Job Description &amp; Qualifications *</label>
-          <textarea id="job-description" rows="3" required placeholder="Describe key responsibilities, required skills, and schedule..."></textarea>
-        </div>
+          <div class="form-field full-width">
+            <label for="job-description">Job Description &amp; Qualifications *</label>
+            <textarea id="job-description" rows="3" required placeholder="Describe key responsibilities, required skills, and schedule..."></textarea>
+          </div>
 
-        <div class="form-field full-width" style="flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
-          <span id="post-job-status" style="font-size: 0.86rem; font-weight: 600;"></span>
-          <div style="display: flex; gap: 0.6rem; align-items: center; margin-left: auto;">
+          <div class="form-field full-width" style="flex-direction: row; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 0.6rem;">
             <button type="button" id="cancel-edit-job-btn" class="btn-secondary-portal" style="display: none;">Cancel Edit</button>
+            <button type="button" id="collapse-job-form-btn" class="btn-secondary-portal">Hide Form</button>
             <button type="submit" id="submit-job-btn" class="btn-primary-portal">Publish Job</button>
           </div>
-        </div>
-      </form>
+        </form>
+      </div>
 
-      <div style="margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border-color, #e2e8f0);">
+      <span id="post-job-status" style="display: block; margin-top: 0.85rem; font-size: 0.86rem; font-weight: 600;"></span>
+
+      <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-color, #e2e8f0);">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.85rem;">
           <h3 style="margin: 0; font-size: 1.05rem; font-weight: 800;">Posted Custom Jobs</h3>
           <span id="posted-jobs-count" style="font-size: 0.82rem; font-weight: 600; color: var(--text-secondary, #64748b);">0 posts</span>
@@ -564,9 +591,12 @@
       if (!authContainer) return;
       const user = getCurrentUser();
       if (user) {
+        const cleanName = String(user.name || user.email || "")
+          .replace(/\s*\(\d+\)\s*$/, "")
+          .trim();
         authContainer.innerHTML = `
           <div style="display: flex; align-items: center; gap: 0.6rem; background: var(--bg-subtle); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-color);">
-            <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-primary);">${escapeHtml(user.name)}</span>
+            <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-primary);">${escapeHtml(cleanName)}</span>
             <button id="portal-signout-btn" type="button" style="background: none; border: none; color: #dc2626; font-size: 0.75rem; font-weight: 700; cursor: pointer;" title="Sign Out">Sign Out</button>
           </div>
         `;
@@ -629,8 +659,11 @@
     updatePortalSavedBadge();
     initPortalAuth();
 
-    // Post & Edit a Job Logic
+    // Collapsible Post & Edit a Job Logic
     (() => {
+      const formWrap = document.getElementById("collapsible-job-form");
+      const toggleFormBtn = document.getElementById("toggle-job-form-btn");
+      const collapseFormBtn = document.getElementById("collapse-job-form-btn");
       const form = document.getElementById("post-job-form");
       const headingEl = document.getElementById("job-form-heading");
       const submitBtn = document.getElementById("submit-job-btn");
@@ -652,6 +685,26 @@
       ]);
 
       let editingJobId = null;
+
+      function setFormExpanded(expanded) {
+        if (!formWrap || !toggleFormBtn) return;
+        formWrap.classList.toggle("collapsed", !expanded);
+        toggleFormBtn.setAttribute("aria-expanded", String(Boolean(expanded)));
+        toggleFormBtn.textContent = expanded ? "Close Job Form" : "+ Post a New Job";
+      }
+
+      toggleFormBtn?.addEventListener("click", () => {
+        const isCurrentlyCollapsed = formWrap?.classList.contains("collapsed");
+        if (!isCurrentlyCollapsed && editingJobId) {
+          resetFormMode();
+        }
+        setFormExpanded(Boolean(isCurrentlyCollapsed));
+      });
+
+      collapseFormBtn?.addEventListener("click", () => {
+        resetFormMode();
+        setFormExpanded(false);
+      });
 
       function updateCoordPreview() {
         const raw = locationInput.value.trim();
@@ -721,6 +774,8 @@
         }
 
         editingJobId = String(job.id);
+        setFormExpanded(true);
+
         document.getElementById("job-title").value = job.title || "";
         document.getElementById("job-company").value = job.company || "";
         locationInput.value =
@@ -770,7 +825,9 @@
         listEl.innerHTML = jobs
           .map((job) => {
             const isOwner = canManageJob(job);
-            const authorLabel = job.postedByName || job.postedByEmail || "Unknown Author";
+            const authorLabel = String(job.postedByName || job.postedByEmail || "Unknown Author")
+              .replace(/\s*\(\d+\)\s*$/, "")
+              .trim();
             const ownerText = isOwner
               ? `Your Post (${escapeHtml(authorLabel)})`
               : `Posted by ${escapeHtml(authorLabel)}`;
@@ -926,18 +983,23 @@
           };
           saveJobs(allJobs);
           resetFormMode();
+          setFormExpanded(false);
           renderJobs();
           statusEl.style.color = "#16a34a";
           statusEl.textContent = `Updated "${title}" at (${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}).`;
           return;
         }
 
+        const cleanUserName = String(currentUser.name || currentUser.email)
+          .replace(/\s*\(\d+\)\s*$/, "")
+          .trim();
+
         const newJob = {
           id: "job-custom-" + Date.now(),
           ...jobFields,
           postedAt: new Date().toISOString().slice(0, 10),
           postedByEmail: String(currentUser.email).trim().toLowerCase(),
-          postedByName: String(currentUser.name || currentUser.email).trim()
+          postedByName: cleanUserName
         };
 
         if (window.SavedStorage && typeof SavedStorage.addCustomJob === "function") {
@@ -945,6 +1007,7 @@
         }
 
         resetFormMode();
+        setFormExpanded(false);
         renderJobs();
 
         statusEl.style.color = "#16a34a";
