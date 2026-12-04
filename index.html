@@ -319,10 +319,10 @@
       <span class="brand-name">JobFinder <strong>Near Me</strong></span>
     </div>
     <nav class="nav-links" style="display: flex; align-items: center; gap: 1.25rem; position: relative; z-index: 60;">
-      <a href="index.html" class="nav-link protected-link">Browse Jobs</a>
+      <a href="jobs.html" class="nav-link protected-link">Browse Jobs</a>
       <a href="html/employer-portal.html" class="nav-link protected-link">Post a Job</a>
       <span style="color: var(--border-color);">|</span>
-      <a href="html/login.html?redirect=../index.html" id="sign-in-btn" class="icon-btn" style="font-size: 0.85rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; padding: 0.4rem 0.75rem; white-space: nowrap; width: auto; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-card); color: var(--text-primary); pointer-events: auto; cursor: pointer;">Sign In</a>
+      <a href="html/login.html?redirect=../jobs.html" id="sign-in-btn" class="icon-btn" style="font-size: 0.85rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; padding: 0.4rem 0.75rem; white-space: nowrap; width: auto; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-card); color: var(--text-primary); pointer-events: auto; cursor: pointer;">Sign In</a>
       <button id="theme-toggle" class="icon-btn" title="Toggle Dark Mode" style="font-size: 0.85rem; font-weight: 600; pointer-events: auto; cursor: pointer; position: relative; z-index: 70;">Dark</button>
     </nav>
   </header>
@@ -368,7 +368,7 @@
       <div class="brand-wordmark">JobFinder</div>
       <h2>Student-friendly work near your campus &amp; home</h2>
       <p>Sign in or create your account first to access the dashboard, browse nearby openings, post jobs, and manage your profile across Metro Cebu.</p>
-      <a href="html/login.html?redirect=../index.html" id="get-started-btn" class="btn-get-started">Sign In to Get Started &rarr;</a>
+      <a href="html/login.html?redirect=../jobs.html" id="get-started-btn" class="btn-get-started">Sign In to Get Started &rarr;</a>
     </div>
 
     <section class="project-overview-section" aria-label="Platform Overview">
@@ -412,7 +412,6 @@
 
     function hasActiveLoginSession() {
       try {
-        if (sessionStorage.getItem("jf_session_verified") !== "1") return false;
         const raw = localStorage.getItem("jf_user_profile");
         if (!raw) return false;
         const user = JSON.parse(raw);
@@ -454,10 +453,10 @@
     document.getElementById("get-started-btn")?.addEventListener("click", (e) => {
       e.preventDefault();
       if (!hasActiveLoginSession()) {
-        redirectToLogin("index.html");
+        redirectToLogin("jobs.html");
         return;
       }
-      window.location.href = "index.html";
+      window.location.href = "jobs.html";
     });
 
     const themeBtn = document.getElementById("theme-toggle");
@@ -501,7 +500,7 @@
       if (selectedPreset === "flexible" && !keyword) params.set("q", "flexible");
 
       const queryStr = params.toString();
-      const destination = queryStr ? "index.html?" + queryStr : "index.html";
+      const destination = queryStr ? "jobs.html?" + queryStr : "jobs.html";
 
       if (!hasActiveLoginSession()) {
         redirectToLogin(destination);
