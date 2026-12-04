@@ -2,8 +2,8 @@
 // Pure HTML/CSS/JS job sync helper (uses fetch + localStorage, no SQL or backend required)
 
 window.CloudJobs = (() => {
-  // Optional: set a free JSON endpoint URL (e.g., JSONBin/REST endpoint) if you want cross-device sync.
-  // Leave empty ("") to run 100% locally in the browser using HTML + CSS + JS + localStorage.
+  // Optional: paste a free JSON REST endpoint URL (such as JSONBin) to share posts across devices.
+  // Leave empty ("") to store and sync jobs in the browser via HTML + CSS + JS + localStorage.
   const SHARED_ENDPOINT_URL = "";
   const SHARED_API_KEY = "";
 
