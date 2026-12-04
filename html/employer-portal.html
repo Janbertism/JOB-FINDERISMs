@@ -198,7 +198,7 @@
       <span class="brand-name">JobFinder <strong>Near Me</strong></span>
     </div>
     <nav class="nav-links" style="display: flex; align-items: center; gap: 1rem; position: relative; z-index: 110;">
-      <a href="../index.html" class="nav-link">Find Jobs</a>
+      <a href="../jobs.html" class="nav-link">Find Jobs</a>
       <a href="saved-jobs.html" class="nav-link">
         Saved Jobs <span id="saved-count-badge" class="badge">0</span>
       </a>
@@ -397,7 +397,6 @@
       return user && user.email ? String(user.email).trim().toLowerCase() : "";
     }
 
-    // Strict author check: only the account that created the post (matching postedByEmail) can edit/delete
     function canManageJob(job) {
       const currentEmail = getCurrentUserEmail();
       if (!currentEmail) return false;
@@ -491,7 +490,7 @@
     updatePortalSavedBadge();
     initPortalAuth();
 
-    // Post & Edit a Job Logic (SavedStorage -> jobfinder_custom_jobs with strict per-account ownership)
+    // Post & Edit a Job Logic
     (() => {
       const form = document.getElementById("post-job-form");
       const headingEl = document.getElementById("job-form-heading");
@@ -763,7 +762,7 @@
       renderJobs();
     })();
 
-    // Employer Resume Viewer Logic (reads all per-account jf_applicant_resume_* keys)
+    // Employer Resume Viewer Logic
     (() => {
       const RESUME_PREFIX = "jf_applicant_resume_";
       const SAVED_PREFIX = "jobfinder_saved_";
