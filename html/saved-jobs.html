@@ -446,13 +446,27 @@
       try {
         const user = JSON.parse(localStorage.getItem("jf_user_profile") || "null");
         if (user && (user.name || user.email)) {
-          const namePart = user.name || user.email;
+          const namePart = String(user.name || user.email).replace(/\s*\(\d+\)\s*$/, "").trim();
           const emailPart = user.email ? ` (${user.email})` : "";
           subEl.textContent = `Viewing saved jobs and application progress for ${namePart}${emailPart}.`;
           return;
         }
       } catch {}
-      subEl.textContent = "Viewing saved jobs and application progress in this browser.";
+      subEl.textContent = "Viewing saved jobs and application progress in this browser (signed out).";
+    }
+
+    function getScopedSavedStorageKey() {
+      if (window.SavedStorage && typeof SavedStorage.getSavedKey === "function") {
+        return SavedStorage.getSavedKey();
+      }
+      try {
+        const user = JSON.parse(localStorage.getItem("jf_user_profile") || "null");
+        const rawId = user && (user.email || user.id || user.name);
+        if (!rawId) return "jobfinder_saved_guest";
+        return `jobfinder_saved_${String(rawId).trim().toLowerCase().replace(/[^a-z0-9@._-]/g, "_")}`;
+      } catch {
+        return "jobfinder_saved_guest";
+      }
     }
 
     function getSavedMap() {
@@ -460,7 +474,7 @@
         return SavedStorage.load();
       }
       try {
-        const raw = JSON.parse(localStorage.getItem("jobfinder_saved") || "{}");
+        const raw = JSON.parse(localStorage.getItem(getScopedSavedStorageKey()) || "{}");
         return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
       } catch {
         return {};
@@ -475,7 +489,7 @@
       const map = getSavedMap();
       if (status) map[String(id)] = status;
       else delete map[String(id)];
-      localStorage.setItem("jobfinder_saved", JSON.stringify(map));
+      localStorage.setItem(getScopedSavedStorageKey(), JSON.stringify(map));
     }
 
     async function getAllAvailableJobs() {
@@ -634,11 +648,12 @@
     }
 
     window.addEventListener("storage", (e) => {
-      if (e.key === "jobfinder_saved" || e.key === null) {
+      if (!e.key || e.key.startsWith("jobfinder_saved")) {
         renderSavedJobs();
       }
-      if (e.key === "jf_user_profile" || e.key === null) {
+      if (!e.key || e.key === "jf_user_profile") {
         updateTrackerSubtitle();
+        renderSavedJobs();
       }
     });
 
