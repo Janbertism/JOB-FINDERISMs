@@ -1,42 +1,70 @@
 // File: js/core/auth.js
-(function () {
-  function initGlobalAuth() {
-    const authContainer = document.getElementById("auth-container");
-    if (!authContainer) return;
+// Renders signed-in user state in the navbar without appending age "(21)"
 
-    const isInSubfolder = window.location.pathname.includes("/html/");
-    const loginPageUrl = isInSubfolder ? "login.html" : "html/login.html";
+(() => {
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
 
-    const storedUser = localStorage.getItem("jf_user_profile");
-    if (storedUser) {
-      const user = JSON.parse(storedUser);
-      authContainer.innerHTML = `
-        <div style="display: flex; align-items: center; gap: 0.6rem; background: var(--bg-subtle); padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border-color);">
-          <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-primary);">${user.name}${user.age ? ` (${user.age})` : ""}</span>
-          <span style="color: var(--border-color);">|</span>
-          <button id="signout-btn" style="background: none; border: none; color: #dc2626; font-size: 0.78rem; font-weight: 700; cursor: pointer;" title="Sign Out">Sign Out</button>
-        </div>
-      `;
-
-      const ageInput = document.getElementById("age-input");
-      if (ageInput && user.age && !ageInput.value) {
-        ageInput.value = user.age;
-        ageInput.dispatchEvent(new Event("input", { bubbles: true }));
-      }
-
-      const signoutBtn = document.getElementById("signout-btn");
-      if (signoutBtn) {
-        signoutBtn.addEventListener("click", () => {
-          localStorage.removeItem("jf_user_profile");
-          initGlobalAuth();
-        });
-      }
-    } else {
-      authContainer.innerHTML = `
-        <a href="${loginPageUrl}" class="btn-secondary" style="padding: 0.5rem 1rem; border-radius: 10px; font-weight: 600; font-size: 0.88rem; text-decoration: none; display: inline-flex; align-items: center;">Sign In</a>
-      `;
+  function getCurrentUser() {
+    try {
+      return JSON.parse(localStorage.getItem("jf_user_profile") || "null");
+    } catch {
+      return null;
     }
   }
 
-  document.addEventListener("DOMContentLoaded", initGlobalAuth);
+  function getLoginHref() {
+    const path = window.location.pathname || "";
+    const inHtmlSubdir = path.includes("/html/");
+    const currentFile = path.split("/").pop() || "jobs.html";
+    return inHtmlSubdir
+      ? `login.html?redirect=${encodeURIComponent(currentFile)}`
+      : `html/login.html?redirect=${encodeURIComponent("../" + currentFile)}`;
+  }
+
+  function renderAuthNavbar() {
+    const authContainer = document.getElementById("auth-container");
+    if (!authContainer) return;
+
+    const user = getCurrentUser();
+    if (user && (user.name || user.email)) {
+      const displayName = String(user.name || user.email)
+        .replace(/\s*\(\d+\)\s*$/, "")
+        .trim();
+
+      authContainer.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 0.6rem; background: var(--bg-subtle); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-color);">
+          <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-primary);">${escapeHtml(displayName)}</span>
+          <button id="navbar-signout-btn" type="button" style="background: none; border: none; color: #dc2626; font-size: 0.75rem; font-weight: 700; cursor: pointer;" title="Sign Out">Sign Out</button>
+        </div>
+      `;
+
+      document.getElementById("navbar-signout-btn")?.addEventListener("click", () => {
+        localStorage.removeItem("jf_user_profile");
+        window.location.replace(getLoginHref());
+      });
+      return;
+    }
+
+    authContainer.innerHTML = `
+      <a href="${getLoginHref()}" id="sign-in-btn" class="icon-btn" style="font-size: 0.85rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; padding: 0.4rem 0.75rem; white-space: nowrap; width: auto; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-card); color: var(--text-primary);">Sign In</a>
+    `;
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", renderAuthNavbar);
+  } else {
+    renderAuthNavbar();
+  }
+
+  window.addEventListener("storage", (e) => {
+    if (e.key === "jf_user_profile" || e.key === null) {
+      renderAuthNavbar();
+    }
+  });
 })();
