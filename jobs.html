@@ -8,7 +8,7 @@
   <!-- Route Guard: Redirect to login if not signed in -->
   <script>
     if (!localStorage.getItem("jf_user_profile")) {
-      window.location.replace("html/login.html?redirect=../index.html");
+      window.location.replace("html/login.html?redirect=../jobs.html");
     }
   </script>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232557a7'><path d='M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z'/></svg>" />
@@ -181,7 +181,7 @@
       <button id="resume-btn" class="icon-btn" type="button" style="font-size: 0.85rem; font-weight: 600; white-space: nowrap; width: auto; padding: 0.4rem 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-card); color: var(--text-primary); pointer-events: auto; cursor: pointer;">My Resume</button>
 
       <div id="auth-container" style="display: flex; align-items: center; gap: 0.5rem; pointer-events: auto;">
-        <a href="html/login.html" id="sign-in-btn" class="icon-btn" style="font-size: 0.85rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; padding: 0.4rem 0.75rem; white-space: nowrap; width: auto; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-card); color: var(--text-primary); pointer-events: auto; cursor: pointer;">Sign In</a>
+        <a href="html/login.html?redirect=../jobs.html" id="sign-in-btn" class="icon-btn" style="font-size: 0.85rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; padding: 0.4rem 0.75rem; white-space: nowrap; width: auto; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-card); color: var(--text-primary); pointer-events: auto; cursor: pointer;">Sign In</a>
       </div>
 
       <button id="theme-toggle" class="icon-btn" title="Toggle Dark Mode" style="font-size: 0.85rem; font-weight: 600; cursor: pointer; pointer-events: auto; position: relative; z-index: 120;">Dark</button>
