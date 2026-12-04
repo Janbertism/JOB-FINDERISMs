@@ -197,7 +197,6 @@
   display: block;
 }
 
-/* Tablet / Medium Screens */
 @media (max-width: 1100px) {
   .map-card {
     height: 300px;
@@ -207,7 +206,6 @@
   }
 }
 
-/* Mobile / Small Screens: compact map on top, scrollable cards underneath */
 @media (max-width: 820px) {
   .map-column {
     position: sticky;
@@ -220,7 +218,6 @@
     max-height: 165px;
     border-radius: 14px;
   }
-  .jobs-map {
   #jobs-map,
   .jobs-map,
   .map-column .leaflet-container {
