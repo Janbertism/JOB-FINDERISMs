@@ -13,7 +13,7 @@ const SavedStorage = {
       const raw = localStorage.getItem(STORAGE_KEY_SAVED);
       if (!raw) return {};
       const parsed = JSON.parse(raw);
-      return parsed && typeof parsed === "object" ? parsed : {};
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
     } catch (e) {
       console.warn("Failed to read saved jobs from localStorage", e);
       return {};
@@ -23,27 +23,33 @@ const SavedStorage = {
   save(map) {
     try {
       localStorage.setItem(STORAGE_KEY_SAVED, JSON.stringify(map));
+      window.dispatchEvent(new CustomEvent("jf:saved-jobs-changed", { detail: { map } }));
     } catch (e) {
       console.warn("Failed to write saved jobs to localStorage", e);
     }
   },
 
   getStatus(jobId) {
-    return this.load()[jobId] || null;
+    if (jobId === undefined || jobId === null) return null;
+    return this.load()[String(jobId)] || null;
   },
 
   setStatus(jobId, status) {
+    if (jobId === undefined || jobId === null) return this.load();
+    const key = String(jobId);
     const map = this.load();
-    if (status) map[jobId] = status;
-    else delete map[jobId];
+    if (status) map[key] = status;
+    else delete map[key];
     this.save(map);
     return map;
   },
 
   toggleSaved(jobId) {
+    if (jobId === undefined || jobId === null) return this.load();
+    const key = String(jobId);
     const map = this.load();
-    if (map[jobId]) delete map[jobId];
-    else map[jobId] = "saved";
+    if (map[key]) delete map[key];
+    else map[key] = "saved";
     this.save(map);
     return map;
   },
@@ -52,13 +58,21 @@ const SavedStorage = {
     return Object.keys(this.load());
   },
 
+  getSavedIds() {
+    return this.savedIds();
+  },
+
   count() {
     return Object.keys(this.load()).length;
   },
 
   clear() {
-    try { localStorage.removeItem(STORAGE_KEY_SAVED); }
-    catch (e) { console.warn("Failed to clear saved jobs", e); }
+    try {
+      localStorage.removeItem(STORAGE_KEY_SAVED);
+      window.dispatchEvent(new CustomEvent("jf:saved-jobs-changed", { detail: { map: {} } }));
+    } catch (e) {
+      console.warn("Failed to clear saved jobs", e);
+    }
   },
 
   // ---------- Custom jobs (employer portal) ----------
