@@ -128,6 +128,12 @@
       font-size: 0.86rem;
       color: var(--text-secondary);
     }
+    .saved-desc {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
     .saved-tags {
       display: flex;
       flex-wrap: wrap;
@@ -227,8 +233,11 @@
   <script src="../js/core/api.js"></script>
   <script src="../js/core/auth.js"></script>
   <script>
+    const SAVED_KEY = "jf_saved_jobs";
+    const CUSTOM_JOBS_KEY = "jf_custom_jobs";
+
     const themeBtn = document.getElementById("theme-toggle");
-    const isStoredDark = (window.SavedStorage && SavedStorage.getTheme() === "dark") || localStorage.getItem("jf_theme") === "dark";
+    const isStoredDark = (window.SavedStorage && SavedStorage.getTheme && SavedStorage.getTheme() === "dark") || localStorage.getItem("jf_theme") === "dark";
     if (isStoredDark) {
       document.documentElement.classList.add("dark-mode");
       document.body.classList.add("dark-mode");
@@ -245,25 +254,67 @@
       themeBtn.textContent = isDark ? "Light" : "Dark";
     });
 
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function getSavedIds() {
       if (window.SavedStorage && typeof SavedStorage.getSavedIds === "function") {
-        return SavedStorage.getSavedIds();
+        return SavedStorage.getSavedIds().map(String);
       }
       try {
-        const raw = JSON.parse(localStorage.getItem("jf_saved_jobs") || "[]");
-        return Array.isArray(raw) ? raw : [];
+        const raw = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
+        return Array.isArray(raw) ? raw.map(String) : [];
       } catch {
         return [];
       }
     }
 
     function removeSavedId(id) {
-      if (window.SavedStorage && typeof SavedStorage.toggleSaved === "function") {
-        SavedStorage.toggleSaved(id);
-        return;
+      const target = String(id);
+      if (window.SavedStorage && typeof SavedStorage.removeSaved === "function") {
+        SavedStorage.removeSaved(target);
+      } else if (window.SavedStorage && typeof SavedStorage.toggleSaved === "function") {
+        if (getSavedIds().includes(target)) SavedStorage.toggleSaved(target);
       }
-      const next = getSavedIds().filter((item) => String(item) !== String(id));
-      localStorage.setItem("jf_saved_jobs", JSON.stringify(next));
+      const next = getSavedIds().filter((item) => String(item) !== target);
+      localStorage.setItem(SAVED_KEY, JSON.stringify(next));
+      if (window.SavedStorage && typeof SavedStorage.setSavedIds === "function") {
+        SavedStorage.setSavedIds(next);
+      }
+    }
+
+    function getCustomJobs() {
+      try {
+        const list = JSON.parse(localStorage.getItem(CUSTOM_JOBS_KEY) || "[]");
+        return Array.isArray(list) ? list : [];
+      } catch {
+        return [];
+      }
+    }
+
+    async function getAllAvailableJobs() {
+      let apiJobs = [];
+      if (window.JobAPI && typeof JobAPI.getJobs === "function") {
+        try {
+          const result = await JobAPI.getJobs();
+          if (Array.isArray(result)) apiJobs = result;
+        } catch {
+          apiJobs = [];
+        }
+      }
+      const customJobs = getCustomJobs();
+      const map = new Map();
+      [...customJobs, ...apiJobs].forEach((job) => {
+        if (job && job.id !== undefined && job.id !== null) {
+          map.set(String(job.id), job);
+        }
+      });
+      return Array.from(map.values());
     }
 
     async function renderSavedJobs() {
@@ -285,56 +336,52 @@
       }
 
       listEl.className = "saved-grid";
-      let allJobs = [];
-      if (window.JobAPI && typeof JobAPI.getJobs === "function") {
-        allJobs = await JobAPI.getJobs();
-      }
+      const allJobs = await getAllAvailableJobs();
+      const jobMap = new Map(allJobs.map((job) => [String(job.id), job]));
 
-      const matched = allJobs.filter((job) => savedIds.includes(String(job.id)));
-      if (!matched.length) {
-        listEl.innerHTML = savedIds
-          .map(
-            (id) => `
+      listEl.innerHTML = savedIds
+        .map((id) => {
+          const job = jobMap.get(String(id));
+          if (!job) {
+            return `
+              <article class="saved-card">
+                <div class="saved-card-top">
+                  <div>
+                    <h3>Saved Opening #${escapeHtml(id)}</h3>
+                    <div class="saved-meta">Metro Cebu Listing</div>
+                  </div>
+                  <button type="button" class="btn-remove" data-remove-id="${escapeHtml(id)}">Remove</button>
+                </div>
+                <div class="saved-actions">
+                  <a href="../jobs.html" class="btn-view-job">Open in Job Board</a>
+                </div>
+              </article>
+            `;
+          }
+
+          const locationText = job.locationName || job.location || "Metro Cebu";
+          return `
             <article class="saved-card">
               <div class="saved-card-top">
                 <div>
-                  <h3>Saved Opening #${id}</h3>
-                  <div class="saved-meta">Metro Cebu Listing</div>
+                  <h3>${escapeHtml(job.title || "Job Opening")}</h3>
+                  <div class="saved-meta">${escapeHtml(job.company || "Employer")} &bull; ${escapeHtml(locationText)}</div>
                 </div>
-                <button type="button" class="btn-remove" data-remove-id="${id}">Remove</button>
+                <button type="button" class="btn-remove" data-remove-id="${escapeHtml(job.id)}">Remove</button>
               </div>
-              <div class="saved-actions">
-                <a href="../jobs.html" class="btn-view-job">Open in Job Board</a>
-              </div>
-            </article>
-          `
-          )
-          .join("");
-      } else {
-        listEl.innerHTML = matched
-          .map(
-            (job) => `
-            <article class="saved-card">
-              <div class="saved-card-top">
-                <div>
-                  <h3>${job.title || "Job Opening"}</h3>
-                  <div class="saved-meta">${job.company || "Employer"} &bull; ${job.locationName || job.location || "Metro Cebu"}</div>
-                </div>
-                <button type="button" class="btn-remove" data-remove-id="${job.id}">Remove</button>
-              </div>
+              ${job.description ? `<p class="saved-desc">${escapeHtml(job.description)}</p>` : ""}
               <div class="saved-tags">
-                ${job.type ? `<span class="saved-tag">${job.type}</span>` : ""}
-                ${job.setup ? `<span class="saved-tag">${job.setup}</span>` : ""}
-                ${job.pay ? `<span class="saved-tag">${job.pay}</span>` : ""}
+                ${job.type ? `<span class="saved-tag">${escapeHtml(job.type)}</span>` : ""}
+                ${job.setup ? `<span class="saved-tag">${escapeHtml(job.setup)}</span>` : ""}
+                ${job.pay ? `<span class="saved-tag">${escapeHtml(job.pay)}</span>` : ""}
               </div>
               <div class="saved-actions">
-                <a href="../jobs.html" class="btn-view-job">View Details &amp; Map</a>
+                <a href="../jobs.html?job=${encodeURIComponent(String(job.id))}" class="btn-view-job">View Details &amp; Map</a>
               </div>
             </article>
-          `
-          )
-          .join("");
-      }
+          `;
+        })
+        .join("");
 
       listEl.querySelectorAll("[data-remove-id]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -344,6 +391,13 @@
       });
     }
 
+    window.addEventListener("storage", (e) => {
+      if (e.key === SAVED_KEY || e.key === null) {
+        renderSavedJobs();
+      }
+    });
+
+    window.addEventListener("jf:saved-jobs-changed", renderSavedJobs);
     renderSavedJobs();
   </script>
 </body>
