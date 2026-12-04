@@ -4,26 +4,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Saved Jobs — JobFinder Near Me</title>
+  <title>Saved Jobs &amp; Application Tracker — JobFinder Near Me</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232557a7'><path d='M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z'/></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/components.css" />
   <style>
     :root {
       --primary-gradient: linear-gradient(135deg, #2557a7 0%, #3b82f6 100%);
-      --shadow-elevation: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+      --shadow-elevation: 0 20px 25px -5px rgba(0, 0, 0, 0.06), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
     }
     html, body {
       max-width: 100%;
       overflow-x: hidden;
+      min-height: 100vh;
+      margin: 0;
       background-color: var(--bg-main, #f8fafc);
+      color: var(--text-primary, #0f172a);
       font-family: 'Inter', sans-serif;
     }
-    *, *::before, *::after {
-      box-sizing: border-box;
+    html.dark-mode,
+    body.dark-mode {
+      background-color: #0f172a !important;
+      color: #f1f5f9;
     }
     h1, h2, h3, .brand-name {
       font-family: 'Plus Jakarta Sans', sans-serif;
@@ -50,17 +58,19 @@
       z-index: 110;
     }
     .page-container {
-      max-width: 1280px;
+      max-width: 1200px;
       width: 100%;
       margin: 0 auto;
-      padding: clamp(1.25rem, 3vw, 2.5rem) clamp(0.85rem, 2.5vw, 1.5rem) 4.5rem;
+      padding: clamp(1.25rem, 3vw, 2.25rem) clamp(0.85rem, 2.5vw, 1.5rem) 4.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
     }
-    .page-header-card {
+    .tracker-banner {
       background: var(--primary-gradient);
       color: #ffffff;
       padding: clamp(1.35rem, 3vw, 2.25rem);
       border-radius: 20px;
-      margin-bottom: 1.75rem;
       box-shadow: 0 20px 40px -15px rgba(37, 87, 167, 0.25);
       display: flex;
       justify-content: space-between;
@@ -68,22 +78,23 @@
       flex-wrap: wrap;
       gap: 1rem;
     }
-    .page-header-card h1 {
+    .tracker-banner h1 {
       font-size: clamp(1.4rem, 2.8vw, 2rem);
       font-weight: 800;
       margin: 0 0 0.35rem;
       letter-spacing: -0.02em;
     }
-    .page-header-card p {
+    .tracker-banner p {
       margin: 0;
       opacity: 0.95;
-      font-size: clamp(0.88rem, 1.3vw, 1rem);
+      font-size: clamp(0.88rem, 1.3vw, 0.98rem);
+      overflow-wrap: anywhere;
     }
-    .header-action-link {
+    .banner-cta {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 0.7rem 1.25rem;
+      padding: 0.72rem 1.3rem;
       border-radius: 12px;
       background: #ffffff;
       color: #2557a7;
@@ -91,10 +102,62 @@
       font-size: 0.9rem;
       text-decoration: none;
       white-space: nowrap;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
+    .banner-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px -8px rgba(0, 0, 0, 0.25);
+    }
+
+    /* 4-Card Application Tracker Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow-elevation);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+    .stat-card:hover {
+      transform: translateY(-2px);
+      border-color: #3b82f6;
+    }
+    .stat-card.active {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+    }
+    .stat-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 0.45rem;
+    }
+    .stat-value {
+      display: block;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.5rem, 2.5vw, 1.9rem);
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .stat-total .stat-value { color: var(--text-primary); }
+    .stat-applied .stat-value { color: #3b82f6; }
+    .stat-interviewing .stat-value { color: #10b981; }
+    .stat-offer .stat-value { color: #f97316; }
+
+    /* Saved Jobs Grid & Cards */
     .saved-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
       gap: 1.25rem;
       align-items: start;
     }
@@ -150,15 +213,34 @@
       color: var(--text-secondary);
       border: 1px solid var(--border-color);
     }
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--border-color);
+    }
+    .status-select {
+      padding: 0.42rem 0.7rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
     .saved-actions {
       display: flex;
       gap: 0.6rem;
       flex-wrap: wrap;
-      margin-top: auto;
-      padding-top: 0.5rem;
+      align-items: center;
     }
     .btn-remove {
-      padding: 0.45rem 0.8rem;
+      padding: 0.42rem 0.78rem;
       border-radius: 10px;
       border: 1px solid #fecaca;
       background: #fef2f2;
@@ -172,11 +254,11 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 0.5rem 0.95rem;
+      padding: 0.55rem 1.05rem;
       border-radius: 10px;
       background: #2557a7;
       color: #ffffff;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       font-weight: 700;
       text-decoration: none;
     }
@@ -184,7 +266,7 @@
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: 18px;
-      padding: 2.5rem 1.5rem;
+      padding: clamp(2rem, 5vw, 3.25rem) 1.5rem;
       text-align: center;
       box-shadow: var(--shadow-elevation);
     }
@@ -208,7 +290,7 @@
       .nav-links {
         gap: 0.5rem;
       }
-      .header-action-link {
+      .banner-cta {
         width: 100%;
       }
     }
@@ -238,15 +320,34 @@
   </header>
 
   <main class="page-container">
-    <section class="page-header-card">
+    <section class="tracker-banner">
       <div>
-        <h1>Saved Jobs</h1>
-        <p>Review bookmarked openings around Metro Cebu and jump back into listings whenever you are ready to apply.</p>
+        <h1>Saved Jobs &amp; Application Tracker</h1>
+        <p id="tracker-subtitle">Viewing saved jobs and application progress.</p>
       </div>
-      <a href="../jobs.html" class="header-action-link">&larr; Back to Find Jobs</a>
+      <a href="../jobs.html" class="banner-cta">Browse More Jobs</a>
     </section>
 
-    <div id="saved-jobs-list" class="saved-grid"></div>
+    <section class="stats-grid" aria-label="Application status summary">
+      <button type="button" class="stat-card stat-total active" data-filter-status="all">
+        <span class="stat-label">Total Saved</span>
+        <span id="stat-total-count" class="stat-value">0</span>
+      </button>
+      <button type="button" class="stat-card stat-applied" data-filter-status="applied">
+        <span class="stat-label">Applied</span>
+        <span id="stat-applied-count" class="stat-value">0</span>
+      </button>
+      <button type="button" class="stat-card stat-interviewing" data-filter-status="interviewing">
+        <span class="stat-label">Interviewing</span>
+        <span id="stat-interviewing-count" class="stat-value">0</span>
+      </button>
+      <button type="button" class="stat-card stat-offer" data-filter-status="offer">
+        <span class="stat-label">Offer Received</span>
+        <span id="stat-offer-count" class="stat-value">0</span>
+      </button>
+    </section>
+
+    <div id="saved-jobs-list"></div>
   </main>
 
   <!-- Applicant Resume Modal -->
@@ -339,25 +440,41 @@
         .replace(/"/g, "&quot;");
     }
 
+    function updateTrackerSubtitle() {
+      const subEl = document.getElementById("tracker-subtitle");
+      if (!subEl) return;
+      try {
+        const user = JSON.parse(localStorage.getItem("jf_user_profile") || "null");
+        if (user && (user.name || user.email)) {
+          const namePart = user.name || user.email;
+          const emailPart = user.email ? ` (${user.email})` : "";
+          subEl.textContent = `Viewing saved jobs and application progress for ${namePart}${emailPart}.`;
+          return;
+        }
+      } catch {}
+      subEl.textContent = "Viewing saved jobs and application progress in this browser.";
+    }
+
     function getSavedMap() {
       if (window.SavedStorage && typeof SavedStorage.load === "function") {
         return SavedStorage.load();
       }
       try {
         const raw = JSON.parse(localStorage.getItem("jobfinder_saved") || "{}");
-        return raw && typeof raw === "object" ? raw : {};
+        return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
       } catch {
         return {};
       }
     }
 
-    function removeSavedId(id) {
+    function setJobApplicationStatus(id, status) {
       if (window.SavedStorage && typeof SavedStorage.setStatus === "function") {
-        SavedStorage.setStatus(id, null);
+        SavedStorage.setStatus(id, status);
         return;
       }
       const map = getSavedMap();
-      delete map[String(id)];
+      if (status) map[String(id)] = status;
+      else delete map[String(id)];
       localStorage.setItem("jobfinder_saved", JSON.stringify(map));
     }
 
@@ -378,9 +495,7 @@
             const res = await JobAPI.fetchJobs();
             if (Array.isArray(res)) jobs.push(...res);
           }
-        } catch {
-          // Ignore API fetch errors if offline or mocked
-        }
+        } catch {}
       }
 
       const map = new Map();
@@ -392,20 +507,58 @@
       return Array.from(map.values());
     }
 
+    let activeStatusFilter = "all";
+
+    document.querySelectorAll(".stat-card[data-filter-status]").forEach((card) => {
+      card.addEventListener("click", () => {
+        activeStatusFilter = card.getAttribute("data-filter-status") || "all";
+        document.querySelectorAll(".stat-card[data-filter-status]").forEach((btn) => {
+          btn.classList.toggle("active", btn === card);
+        });
+        renderSavedJobs();
+      });
+    });
+
     async function renderSavedJobs() {
       const listEl = document.getElementById("saved-jobs-list");
       const badgeEl = document.getElementById("saved-count-badge");
       const savedMap = getSavedMap();
-      const savedIds = Object.keys(savedMap);
-      if (badgeEl) badgeEl.textContent = String(savedIds.length);
+      const allIds = Object.keys(savedMap);
 
-      if (!savedIds.length) {
+      let appliedCount = 0;
+      let interviewingCount = 0;
+      let offerCount = 0;
+
+      allIds.forEach((id) => {
+        const st = String(savedMap[id] || "saved").toLowerCase();
+        if (st === "applied") appliedCount++;
+        else if (st === "interviewing") interviewingCount++;
+        else if (st === "offer" || st === "offer_received") offerCount++;
+      });
+
+      if (badgeEl) badgeEl.textContent = String(allIds.length);
+      document.getElementById("stat-total-count").textContent = String(allIds.length);
+      document.getElementById("stat-applied-count").textContent = String(appliedCount);
+      document.getElementById("stat-interviewing-count").textContent = String(interviewingCount);
+      document.getElementById("stat-offer-count").textContent = String(offerCount);
+
+      const filteredIds = allIds.filter((id) => {
+        if (activeStatusFilter === "all") return true;
+        const st = String(savedMap[id] || "saved").toLowerCase();
+        if (activeStatusFilter === "offer") return st === "offer" || st === "offer_received";
+        return st === activeStatusFilter;
+      });
+
+      if (!filteredIds.length) {
         listEl.className = "";
+        const isFiltered = allIds.length > 0 && activeStatusFilter !== "all";
         listEl.innerHTML = `
           <div class="empty-state">
-            <h2 style="margin: 0 0 0.4rem;">No saved jobs yet</h2>
-            <p style="margin: 0 0 1.25rem; color: var(--text-secondary);">Bookmark openings from Find Jobs so you can compare shifts, pay, and commute distances here.</p>
-            <a href="../jobs.html" class="btn-view-job">Browse Openings</a>
+            <h2 style="margin: 0 0 0.45rem; font-size: 1.25rem;">${isFiltered ? "No jobs in this stage yet" : "No saved jobs yet"}</h2>
+            <p style="margin: 0 0 1.35rem; color: var(--text-secondary); font-size: 0.92rem;">
+              ${isFiltered ? "Update a saved job's status dropdown or click Total Saved to see all bookmarked roles." : "Bookmark openings from the job feed to compare roles and track your applications here."}
+            </p>
+            <a href="../jobs.html" class="btn-view-job">Explore Local Jobs</a>
           </div>
         `;
         return;
@@ -415,64 +568,66 @@
       const allJobs = await getAllAvailableJobs();
       const jobMap = new Map(allJobs.map((job) => [String(job.id), job]));
 
-      listEl.innerHTML = savedIds
+      listEl.innerHTML = filteredIds
         .map((id) => {
-          const status = savedMap[id];
+          const rawStatus = String(savedMap[id] || "saved").toLowerCase();
+          const currentStatus = rawStatus === "offer_received" ? "offer" : rawStatus;
           const job = jobMap.get(String(id));
-          if (!job) {
-            return `
-              <article class="saved-card">
-                <div class="saved-card-top">
-                  <div>
-                    <h3>Saved Opening #${escapeHtml(id)}</h3>
-                    <div class="saved-meta">Metro Cebu Listing</div>
-                  </div>
-                  <button type="button" class="btn-remove" data-remove-id="${escapeHtml(id)}">Remove</button>
-                </div>
-                <div class="saved-tags">
-                  ${status && status !== "saved" ? `<span class="saved-tag">${escapeHtml(status)}</span>` : ""}
-                </div>
-                <div class="saved-actions">
-                  <a href="../jobs.html" class="btn-view-job">Open in Job Board</a>
-                </div>
-              </article>
-            `;
-          }
 
-          const locationText = job.locationName || job.location || "Metro Cebu";
+          const title = job ? job.title || "Job Opening" : `Saved Opening #${id}`;
+          const company = job ? job.company || "Employer" : "Metro Cebu Listing";
+          const locationText = job ? job.locationName || job.location || "Metro Cebu" : "";
           const payText =
-            job.pay ||
-            (job.salaryMin != null && job.salaryMax != null
-              ? `PHP ${Number(job.salaryMin).toLocaleString()} - ${Number(job.salaryMax).toLocaleString()}`
-              : "");
+            job &&
+            (job.pay ||
+              (job.salaryMin != null && job.salaryMax != null
+                ? `PHP ${Number(job.salaryMin).toLocaleString()} - ${Number(job.salaryMax).toLocaleString()}`
+                : ""));
 
           return `
             <article class="saved-card">
               <div class="saved-card-top">
                 <div>
-                  <h3>${escapeHtml(job.title || "Job Opening")}</h3>
-                  <div class="saved-meta">${escapeHtml(job.company || "Employer")} &bull; ${escapeHtml(locationText)}</div>
+                  <h3>${escapeHtml(title)}</h3>
+                  <div class="saved-meta">${escapeHtml(company)}${locationText ? ` &bull; ${escapeHtml(locationText)}` : ""}</div>
                 </div>
-                <button type="button" class="btn-remove" data-remove-id="${escapeHtml(job.id)}">Remove</button>
+                <button type="button" class="btn-remove" data-remove-id="${escapeHtml(id)}">Remove</button>
               </div>
-              ${job.description ? `<p class="saved-desc">${escapeHtml(job.description)}</p>` : ""}
+              ${job && job.description ? `<p class="saved-desc">${escapeHtml(job.description)}</p>` : ""}
               <div class="saved-tags">
-                ${status && status !== "saved" ? `<span class="saved-tag">${escapeHtml(status)}</span>` : ""}
-                ${job.type ? `<span class="saved-tag">${escapeHtml(job.type)}</span>` : ""}
-                ${job.setup ? `<span class="saved-tag">${escapeHtml(job.setup)}</span>` : ""}
+                ${job && job.type ? `<span class="saved-tag">${escapeHtml(job.type)}</span>` : ""}
+                ${job && job.setup ? `<span class="saved-tag">${escapeHtml(job.setup)}</span>` : ""}
                 ${payText ? `<span class="saved-tag">${escapeHtml(payText)}</span>` : ""}
               </div>
-              <div class="saved-actions">
-                <a href="../jobs.html?job=${encodeURIComponent(String(job.id))}" class="btn-view-job">View Details &amp; Map</a>
+              <div class="status-row">
+                <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); display: flex; align-items: center; gap: 0.45rem;">
+                  Status:
+                  <select class="status-select" data-status-id="${escapeHtml(id)}">
+                    <option value="saved" ${currentStatus === "saved" ? "selected" : ""}>Saved</option>
+                    <option value="applied" ${currentStatus === "applied" ? "selected" : ""}>Applied</option>
+                    <option value="interviewing" ${currentStatus === "interviewing" ? "selected" : ""}>Interviewing</option>
+                    <option value="offer" ${currentStatus === "offer" ? "selected" : ""}>Offer Received</option>
+                  </select>
+                </label>
+                <div class="saved-actions">
+                  <a href="../jobs.html?job=${encodeURIComponent(String(id))}" class="btn-view-job">View Job</a>
+                </div>
               </div>
             </article>
           `;
         })
         .join("");
 
+      listEl.querySelectorAll("[data-status-id]").forEach((sel) => {
+        sel.addEventListener("change", () => {
+          setJobApplicationStatus(sel.getAttribute("data-status-id"), sel.value);
+          renderSavedJobs();
+        });
+      });
+
       listEl.querySelectorAll("[data-remove-id]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          removeSavedId(btn.getAttribute("data-remove-id"));
+          setJobApplicationStatus(btn.getAttribute("data-remove-id"), null);
           renderSavedJobs();
         });
       });
@@ -482,13 +637,16 @@
       if (e.key === "jobfinder_saved" || e.key === null) {
         renderSavedJobs();
       }
+      if (e.key === "jf_user_profile" || e.key === null) {
+        updateTrackerSubtitle();
+      }
     });
 
     window.addEventListener("jf:saved-jobs-changed", renderSavedJobs);
+    updateTrackerSubtitle();
     renderSavedJobs();
   </script>
   <script>
-    // Fallback inline resume modal handler if js/components/resume-modal.js isn't present
     (() => {
       if (window.__jfResumeModalInitialized) return;
       window.__jfResumeModalInitialized = true;
