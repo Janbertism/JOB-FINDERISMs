@@ -5,7 +5,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>JobFinder Near Me — Student & Local Jobs in Metro Cebu</title>
-  <!-- Route Guard: Redirect to login if not signed in -->
   <script>
     if (!localStorage.getItem("jf_user_profile")) {
       window.location.replace("html/login.html?redirect=../jobs.html");
@@ -40,8 +39,6 @@
     [class*="verified"] {
       display: none !important;
     }
-
-    /* Navbar adapts on smaller or split viewports */
     .navbar {
       display: flex;
       align-items: center;
@@ -56,8 +53,6 @@
       flex-wrap: wrap;
       gap: 0.65rem 1rem;
     }
-
-    /* Hero banner */
     .hero-banner {
       background: var(--primary-gradient);
       color: white;
@@ -94,8 +89,6 @@
       font-size: 0.86rem;
       font-weight: 600;
     }
-
-    /* Filter card */
     .search-filter-card {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
@@ -123,8 +116,6 @@
       color: white !important;
       border-color: var(--accent) !important;
     }
-
-    /* Main 3-column -> 2-column -> 1-column responsive grid */
     .layout-grid {
       display: grid;
       grid-template-columns: minmax(300px, 380px) minmax(0, 1fr) minmax(300px, 360px);
@@ -136,36 +127,11 @@
     .details-column {
       min-width: 0;
     }
-
-    /* Cards feed scrolls independently across ALL screen sizes */
-    .jobs-feed {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-      max-height: clamp(420px, 64vh, 620px);
-      overflow-y: auto;
-      overflow-x: hidden;
-      overscroll-behavior: contain;
-      padding-right: 0.35rem;
-      scrollbar-width: thin;
-    }
-    .jobs-feed::-webkit-scrollbar {
-      width: 6px;
-    }
-    .jobs-feed::-webkit-scrollbar-thumb {
-      background: rgba(100, 116, 139, 0.35);
-      border-radius: 999px;
     .card-top > div:first-child {
       min-width: 0;
       flex: 1;
       overflow-wrap: anywhere;
     }
-    .job-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      padding: 1.15rem 1.25rem;
-      box-shadow: var(--shadow-elevation);
     .bookmark-btn {
       display: inline-flex !important;
       align-items: center;
@@ -181,44 +147,9 @@
       white-space: nowrap !important;
       flex-shrink: 0 !important;
       cursor: pointer;
-      transition: border-color 0.2s ease, transform 0.15s ease;
-      flex-shrink: 0;
     }
-    .job-card:hover,
-    .job-card.active,
-    .job-card.selected {
-      border-color: var(--accent, #2557a7);
-      transform: translateY(-1px);
-    }
-    .map-column,
-    .details-column {
-      position: sticky;
-      top: 1.25rem;
-      z-index: 2;
-    }
-    .map-card {
-      background: var(--bg-card);
-      border-radius: 20px !important;
-      overflow: hidden;
-      border: 1px solid var(--border-color);
-      box-shadow: var(--shadow-elevation);
-    }
-    .jobs-map {
-      width: 100%;
-      height: clamp(420px, 64vh, 620px);
-      z-index: 1;
-      display: block;
-    }
-
-    /* Tablet / split-screen: smaller map beside scrollable job list, details below */
     @media (max-width: 1200px) {
       .layout-grid {
-        grid-template-columns: minmax(270px, 1.15fr) minmax(240px, 0.9fr);
-      }
-      .jobs-feed,
-      .jobs-map {
-        max-height: clamp(320px, 46vh, 420px);
-        height: clamp(320px, 46vh, 420px);
         grid-template-columns: minmax(280px, 1fr) minmax(0, 1.15fr);
       }
       .details-column {
@@ -226,8 +157,6 @@
         position: static;
       }
     }
-
-    /* Mobile / narrow screens: compact sticky map on top while job cards scroll underneath */
     @media (max-width: 820px) {
       .layout-grid {
         grid-template-columns: 1fr;
@@ -236,7 +165,6 @@
       .map-column {
         order: 1;
         position: sticky;
-        top: 0.35rem;
         top: 0.4rem;
         z-index: 15;
       }
@@ -246,8 +174,6 @@
         max-height: 165px;
         border-radius: 14px !important;
       }
-      .jobs-map {
-        height: 185px;
       #jobs-map,
       .jobs-map,
       .map-column .leaflet-container {
@@ -260,11 +186,9 @@
         order: 2;
       }
       .jobs-feed {
-        max-height: 54vh;
         max-height: 55vh;
         height: auto;
         overflow-y: auto;
-        overscroll-behavior: contain;
         padding-right: 0.25rem;
       }
       .details-column {
@@ -277,34 +201,6 @@
       .nav-links {
         gap: 0.5rem;
       }
-    }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 0.75rem;
-    }
-    .card-top > div:first-child {
-      min-width: 0;
-      flex: 1;
-      overflow-wrap: anywhere;
-    }
-    .bookmark-btn {
-      display: inline-flex !important;
-      align-items: center;
-      justify-content: center;
-      width: auto !important;
-      min-width: 64px;
-      height: auto !important;
-      padding: 0.35rem 0.75rem !important;
-      border-radius: 10px !important;
-      font-size: 0.82rem !important;
-      font-weight: 700 !important;
-      line-height: 1.2 !important;
-      white-space: nowrap !important;
-      flex-shrink: 0 !important;
-      cursor: pointer;
     }
     .modal.hidden {
       display: none !important;
@@ -333,13 +229,10 @@
       </a>
       <a href="html/employer-portal.html" class="nav-link">Post a Job</a>
       <span style="color: var(--border-color);">|</span>
-
       <button id="resume-btn" class="icon-btn" type="button" style="font-size: 0.85rem; font-weight: 600; white-space: nowrap; width: auto; padding: 0.4rem 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-card); color: var(--text-primary); pointer-events: auto; cursor: pointer;">My Resume</button>
-
       <div id="auth-container" style="display: flex; align-items: center; gap: 0.5rem; pointer-events: auto;">
         <a href="html/login.html?redirect=../jobs.html" id="sign-in-btn" class="icon-btn" style="font-size: 0.85rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; padding: 0.4rem 0.75rem; white-space: nowrap; width: auto; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-card); color: var(--text-primary); pointer-events: auto; cursor: pointer;">Sign In</a>
       </div>
-
       <button id="theme-toggle" class="icon-btn" title="Toggle Dark Mode" style="font-size: 0.85rem; font-weight: 600; cursor: pointer; pointer-events: auto; position: relative; z-index: 120;">Dark</button>
     </nav>
   </header>
@@ -349,7 +242,6 @@
       <div style="position: relative; z-index: 2;">
         <h1>Student &amp; Local Jobs Nearby</h1>
         <p>Find part-time shifts, internships, entry-level roles, and nearby openings across Metro Cebu that fit around your school schedule.</p>
-
         <div class="hero-stats">
           <div class="hero-stat-item">Part-Time &amp; Internships</div>
           <div class="hero-stat-item">&bull;</div>
@@ -434,7 +326,6 @@
     </div>
   </div>
 
-  <!-- Applicant Resume Modal -->
   <div id="resume-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="resume-modal-title">
     <div class="modal-sheet" style="border-radius: 20px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); max-width: 540px; width: 92%; max-height: 90vh; overflow-y: auto; padding: 1.75rem; background: var(--bg-card); color: var(--text-primary); position: relative;">
       <button id="close-resume-modal-btn" class="close-btn" type="button" aria-label="Close modal">&times;</button>
@@ -442,7 +333,6 @@
       <p style="font-size: 0.88rem; color: var(--text-secondary); margin: 0 0 1.25rem;">
         Upload your resume or add your school, availability, and skills so employers can review your profile.
       </p>
-
       <div id="saved-resume-preview" style="display: none; padding: 0.9rem 1rem; border-radius: 12px; background: var(--bg-subtle); border: 1px solid var(--border-color); margin-bottom: 1.25rem; font-size: 0.88rem;">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;">
           <div>
@@ -452,35 +342,28 @@
           <button id="delete-resume-btn" type="button" style="padding: 0.35rem 0.7rem; border-radius: 8px; border: 1px solid #fecaca; background: #fef2f2; color: #991b1b; font-size: 0.8rem; font-weight: 600; cursor: pointer;">Remove</button>
         </div>
       </div>
-
       <form id="resume-form" style="display: flex; flex-direction: column; gap: 1rem;">
         <div>
           <label for="resume-fullname" style="display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 0.35rem;">Full Name *</label>
           <input type="text" id="resume-fullname" required placeholder="e.g., Maria Santos" style="width: 100%; box-sizing: border-box; padding: 0.7rem 0.9rem; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-subtle); color: var(--text-primary); font-family: inherit;" />
         </div>
-
         <div>
           <label for="resume-headline" style="display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 0.35rem;">Target Role / Student Status *</label>
           <input type="text" id="resume-headline" required placeholder="e.g., 3rd Year BSIT Student — Part-Time / OJT" style="width: 100%; box-sizing: border-box; padding: 0.7rem 0.9rem; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-subtle); color: var(--text-primary); font-family: inherit;" />
         </div>
-
         <div>
           <label for="resume-skills" style="display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 0.35rem;">Key Skills (comma-separated)</label>
           <input type="text" id="resume-skills" placeholder="e.g., HTML, CSS, Canva, Customer Service, Excel" style="width: 100%; box-sizing: border-box; padding: 0.7rem 0.9rem; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-subtle); color: var(--text-primary); font-family: inherit;" />
         </div>
-
         <div>
           <label for="resume-file" style="display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 0.35rem;">Resume File (PDF, DOC, DOCX — max 5 MB)</label>
           <input type="file" id="resume-file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="width: 100%; box-sizing: border-box; padding: 0.55rem; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-subtle); color: var(--text-primary); font-family: inherit; font-size: 0.85rem;" />
         </div>
-
         <div>
           <label for="resume-summary" style="display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 0.35rem;">Class Schedule &amp; Availability Notes</label>
           <textarea id="resume-summary" rows="3" placeholder="Share your school/campus, free days or hours, and relevant projects or experience..." style="width: 100%; box-sizing: border-box; padding: 0.7rem 0.9rem; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-subtle); color: var(--text-primary); font-family: inherit; resize: vertical;"></textarea>
         </div>
-
         <p id="resume-status-msg" style="display: none; margin: 0; font-size: 0.85rem; font-weight: 600;"></p>
-
         <div style="display: flex; justify-content: flex-end; gap: 0.65rem; margin-top: 0.25rem;">
           <button type="button" id="cancel-resume-btn" style="padding: 0.65rem 1rem; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-subtle); color: var(--text-primary); font-weight: 600; cursor: pointer;">Cancel</button>
           <button type="submit" style="padding: 0.65rem 1.25rem; border-radius: 10px; border: none; background: var(--accent, #2557a7); color: #fff; font-weight: 700; cursor: pointer;">Save Resume</button>
@@ -505,7 +388,6 @@
           el.style.pointerEvents = "none";
         }
       });
-
       const keywordInput = document.getElementById("keyword-input");
       const feedEl = document.getElementById("jobs-feed");
       if (keywordInput && feedEl && feedEl.children.length === 0 && keywordInput.value.trim() !== "") {
@@ -615,7 +497,6 @@
           headlineInput.value = saved.headline || "";
           skillsInput.value = (saved.skills || []).join(", ");
           summaryInput.value = saved.summary || "";
-
           previewBox.style.display = "block";
           previewName.textContent = saved.fileName ? `Attached: ${saved.fileName}` : `${saved.fullName} — Profile Resume`;
           previewMeta.textContent = `Updated ${new Date(saved.updatedAt).toLocaleDateString()}`;
