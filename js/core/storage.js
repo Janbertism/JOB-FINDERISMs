@@ -178,6 +178,8 @@ window.SavedStorage = (() => {
     clear,
     count,
     getAllIds,
+    savedIds: getAllIds,
+    ids: getAllIds,
     loadCustomJobs,
     saveCustomJobs,
     addCustomJob,
