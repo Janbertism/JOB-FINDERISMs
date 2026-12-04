@@ -23,6 +23,91 @@
       --primary-gradient: linear-gradient(135deg, #2557a7 0%, #3b82f6 100%);
       --shadow-elevation: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
     }
+    <script>
+  (() => {
+    const SAVED_KEY = "jf_saved_jobs";
+
+    function readSavedIds() {
+      if (window.SavedStorage && typeof SavedStorage.getSavedIds === "function") {
+        return SavedStorage.getSavedIds().map(String);
+      }
+      try {
+        const raw = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
+        return Array.isArray(raw) ? raw.map(String) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function writeSavedIds(ids) {
+      const normalized = Array.from(new Set((ids || []).map(String)));
+      localStorage.setItem(SAVED_KEY, JSON.stringify(normalized));
+      if (window.SavedStorage && typeof SavedStorage.setSavedIds === "function") {
+        SavedStorage.setSavedIds(normalized);
+      }
+      syncSavedBadge();
+      window.dispatchEvent(new CustomEvent("jf:saved-jobs-changed", { detail: { ids: normalized } }));
+      return normalized;
+    }
+
+    function syncSavedBadge() {
+      const count = readSavedIds().length;
+      document.querySelectorAll("#saved-count-badge, .saved-count-badge").forEach((badge) => {
+        badge.textContent = String(count);
+      });
+    }
+
+    function extractJobId(el) {
+      const target = el.closest("[data-job-id], [data-id], [data-bookmark-id], [data-save-id]") || el;
+      return (
+        target.getAttribute("data-job-id") ||
+        target.getAttribute("data-id") ||
+        target.getAttribute("data-bookmark-id") ||
+        target.getAttribute("data-save-id") ||
+        target.dataset?.jobId ||
+        target.dataset?.id ||
+        null
+      );
+    }
+
+    // Listen for clicks on bookmark/save buttons if home.js didn't already mutate storage
+    document.addEventListener(
+      "click",
+      (e) => {
+        const btn = e.target.closest(".bookmark-btn, [data-action='bookmark'], [data-action='save']");
+        if (!btn) return;
+
+        const beforeIds = readSavedIds();
+        const jobId = extractJobId(btn);
+
+        // Give home.js / SavedStorage a tick to run its own handler first
+        setTimeout(() => {
+          const afterIds = readSavedIds();
+          if (afterIds.length === beforeIds.length && jobId) {
+            const exists = afterIds.includes(String(jobId));
+            const nextIds = exists
+              ? afterIds.filter((id) => id !== String(jobId))
+              : [...afterIds, String(jobId)];
+            writeSavedIds(nextIds);
+          } else {
+            syncSavedBadge();
+          }
+        }, 0);
+      },
+      true
+    );
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === SAVED_KEY || e.key === null) {
+        syncSavedBadge();
+      }
+    });
+
+    window.addEventListener("jf:saved-jobs-changed", syncSavedBadge);
+    document.addEventListener("DOMContentLoaded", syncSavedBadge);
+    syncSavedBadge();
+  })();
+</script>
     html, body {
       max-width: 100%;
       overflow-x: hidden;
