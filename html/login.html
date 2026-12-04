@@ -180,7 +180,7 @@
     </form>
 
     <div style="text-align: center; margin-top: 1.5rem;">
-      <a href="../landing.html" style="font-size: 0.85rem; font-weight: 600; color: #2557a7; text-decoration: none;">&larr; Back to Home</a>
+      <a href="../index.html" style="font-size: 0.85rem; font-weight: 600; color: #2557a7; text-decoration: none;">&larr; Back to Home</a>
     </div>
   </div>
 
@@ -270,6 +270,7 @@
     tabRegister.addEventListener("click", () => switchMode("register"));
 
     document.getElementById("demo-signin-btn").addEventListener("click", () => {
+      sessionStorage.setItem("jf_session_verified", "1");
       localStorage.setItem(
         "jf_user_profile",
         JSON.stringify({ name: "Maria Santos", age: 22, email: "demo@gmail.com" })
@@ -294,6 +295,7 @@
         return;
       }
 
+      sessionStorage.setItem("jf_session_verified", "1");
       localStorage.setItem(
         "jf_user_profile",
         JSON.stringify({
@@ -330,6 +332,7 @@
       accounts.push({ name, age, email, password });
       saveAccounts(accounts);
 
+      sessionStorage.setItem("jf_session_verified", "1");
       localStorage.setItem(
         "jf_user_profile",
         JSON.stringify({ name, age, email })
