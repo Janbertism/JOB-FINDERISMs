@@ -1,0 +1,342 @@
+<!-- File: html/login.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — JobFinder Near Me</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232557a7'><path d='M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <style>
+    html, body {
+      width: 100%;
+      max-width: 100% !important;
+      min-height: 100vh;
+      margin: 0 !important;
+      background-color: var(--bg-main, #f8fafc);
+    }
+    html.dark-mode,
+    body.dark-mode {
+      background-color: #0f172a !important;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+      box-sizing: border-box;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 2.5rem;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+      position: relative;
+      overflow: hidden;
+    }
+    .login-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: #2557a7;
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+      padding: 0.3rem;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      margin-bottom: 1.35rem;
+    }
+    .auth-tab {
+      padding: 0.55rem 0.75rem;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      background: #2557a7;
+      color: #ffffff;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .field-group label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .field-group input {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.95rem;
+      box-sizing: border-box;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field-group input:focus {
+      border-color: #2557a7;
+      box-shadow: 0 0 0 3px rgba(37, 87, 167, 0.12);
+      background: var(--bg-card);
+    }
+    .row-2col {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 0.85rem;
+    }
+    .auth-error {
+      display: none;
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div style="text-align: center; margin-bottom: 1.5rem;">
+      <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 1.25rem; color: #2557a7; margin-bottom: 0.5rem;">JobFinder Near Me</div>
+      <h1 id="auth-heading" style="font-size: 1.5rem; font-weight: 800; color: var(--text-primary); letter-spacing: -0.02em; margin: 0;">Sign In to Your Account</h1>
+      <p id="auth-subtitle" style="font-size: 0.88rem; color: var(--text-secondary); margin: 4px 0 0;">Sign in with an existing account or create a new one.</p>
+    </div>
+
+    <div class="auth-tabs" role="tablist">
+      <button type="button" id="tab-signin" class="auth-tab active" role="tab" aria-selected="true">Existing Account</button>
+      <button type="button" id="tab-register" class="auth-tab" role="tab" aria-selected="false">Create Account</button>
+    </div>
+
+    <div id="auth-error-msg" class="auth-error" style="margin-bottom: 0.9rem;"></div>
+
+    <!-- Existing Account Sign-In Form -->
+    <form id="signin-form" style="display: flex; flex-direction: column; gap: 1.1rem;">
+      <div class="field-group">
+        <label for="signin-gmail">Gmail Address *</label>
+        <input type="email" id="signin-gmail" placeholder="maria.santos@gmail.com" pattern=".+@gmail\.com$" title="Please enter a valid @gmail.com address" required />
+      </div>
+
+      <div class="field-group">
+        <label for="signin-password">Password *</label>
+        <input type="password" id="signin-password" placeholder="Enter your password" minlength="6" required />
+      </div>
+
+      <button type="submit" class="btn-primary" style="width: 100%; padding: 0.85rem; border-radius: 12px; font-weight: 700; font-size: 1rem; margin-top: 0.4rem; background: #2557a7;">Sign In to Dashboard</button>
+      <button type="button" id="demo-signin-btn" style="width: 100%; padding: 0.72rem; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-subtle); color: var(--text-primary); font-weight: 600; font-size: 0.9rem; cursor: pointer;">Continue with Demo Account (demo@gmail.com)</button>
+    </form>
+
+    <!-- New Account Registration Form -->
+    <form id="register-form" style="display: none; flex-direction: column; gap: 1.1rem;">
+      <div class="row-2col">
+        <div class="field-group">
+          <label for="login-name">Full Name *</label>
+          <input type="text" id="login-name" placeholder="Maria Santos" required />
+        </div>
+
+        <div class="field-group">
+          <label for="login-age">Age *</label>
+          <input type="number" id="login-age" placeholder="22" min="15" max="75" required />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="login-gmail">Gmail Address *</label>
+        <input type="email" id="login-gmail" placeholder="maria.santos@gmail.com" pattern=".+@gmail\.com$" title="Please enter a valid @gmail.com address" required />
+      </div>
+
+      <div class="field-group">
+        <label for="login-password">Password *</label>
+        <input type="password" id="login-password" placeholder="Create a password (min. 6 chars)" minlength="6" required />
+      </div>
+
+      <button type="submit" class="btn-primary" style="width: 100%; padding: 0.85rem; border-radius: 12px; font-weight: 700; font-size: 1rem; margin-top: 0.4rem; background: #2557a7;">Create Account &amp; Continue</button>
+    </form>
+
+    <div style="text-align: center; margin-top: 1.5rem;">
+      <a href="../landing.html" style="font-size: 0.85rem; font-weight: 600; color: #2557a7; text-decoration: none;">&larr; Back to Home</a>
+    </div>
+  </div>
+
+  <script src="../js/core/storage.js"></script>
+  <script>
+    const ACCOUNTS_KEY = "jf_accounts";
+
+    const isStoredDark = (window.SavedStorage && SavedStorage.getTheme() === "dark") || localStorage.getItem("jf_theme") === "dark";
+    if (isStoredDark) {
+      document.documentElement.classList.add("dark-mode");
+      document.body.classList.add("dark-mode");
+    }
+
+    const tabSignin = document.getElementById("tab-signin");
+    const tabRegister = document.getElementById("tab-register");
+    const signinForm = document.getElementById("signin-form");
+    const registerForm = document.getElementById("register-form");
+    const headingEl = document.getElementById("auth-heading");
+    const subtitleEl = document.getElementById("auth-subtitle");
+    const errorEl = document.getElementById("auth-error-msg");
+
+    function showError(message) {
+      errorEl.textContent = message;
+      errorEl.style.display = "block";
+    }
+
+    function clearError() {
+      errorEl.textContent = "";
+      errorEl.style.display = "none";
+    }
+
+    function getAccounts() {
+      try {
+        const list = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "[]");
+        return Array.isArray(list) ? list : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveAccounts(accounts) {
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+    }
+
+    function ensureDemoAccount() {
+      const accounts = getAccounts();
+      if (!accounts.some((acc) => String(acc.email || "").toLowerCase() === "demo@gmail.com")) {
+        accounts.push({
+          name: "Maria Santos",
+          age: 22,
+          email: "demo@gmail.com",
+          password: "password123"
+        });
+        saveAccounts(accounts);
+      }
+    }
+
+    function getSafeRedirectUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const raw = params.get("redirect");
+      if (!raw) return "../index.html";
+      if (raw.startsWith("http://") || raw.startsWith("https://") || raw.startsWith("//")) {
+        return "../index.html";
+      }
+      return raw;
+    }
+
+    function switchMode(mode) {
+      clearError();
+      const isSignin = mode === "signin";
+      tabSignin.classList.toggle("active", isSignin);
+      tabRegister.classList.toggle("active", !isSignin);
+      tabSignin.setAttribute("aria-selected", String(isSignin));
+      tabRegister.setAttribute("aria-selected", String(!isSignin));
+
+      signinForm.style.display = isSignin ? "flex" : "none";
+      registerForm.style.display = isSignin ? "none" : "flex";
+      headingEl.textContent = isSignin ? "Sign In to Your Account" : "Create a New Account";
+      subtitleEl.textContent = isSignin
+        ? "Enter your registered Gmail address and password."
+        : "Register your profile to browse jobs, save listings, and post openings.";
+    }
+
+    ensureDemoAccount();
+
+    tabSignin.addEventListener("click", () => switchMode("signin"));
+    tabRegister.addEventListener("click", () => switchMode("register"));
+
+    document.getElementById("demo-signin-btn").addEventListener("click", () => {
+      localStorage.setItem(
+        "jf_user_profile",
+        JSON.stringify({ name: "Maria Santos", age: 22, email: "demo@gmail.com" })
+      );
+      window.location.href = getSafeRedirectUrl();
+    });
+
+    signinForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      clearError();
+
+      const email = document.getElementById("signin-gmail").value.trim().toLowerCase();
+      const password = document.getElementById("signin-password").value;
+      const accounts = getAccounts();
+
+      const matched = accounts.find(
+        (acc) => String(acc.email || "").toLowerCase() === email && acc.password === password
+      );
+
+      if (!matched) {
+        showError("No matching account found. Check your Gmail and password, or switch to Create Account.");
+        return;
+      }
+
+      localStorage.setItem(
+        "jf_user_profile",
+        JSON.stringify({
+          name: matched.name,
+          age: Number(matched.age) || 18,
+          email: matched.email
+        })
+      );
+
+      window.location.href = getSafeRedirectUrl();
+    });
+
+    registerForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      clearError();
+
+      const name = document.getElementById("login-name").value.trim();
+      const age = Number(document.getElementById("login-age").value);
+      const email = document.getElementById("login-gmail").value.trim().toLowerCase();
+      const password = document.getElementById("login-password").value;
+
+      if (!name || !age || !email || !password) {
+        showError("Please complete all required fields.");
+        return;
+      }
+
+      const accounts = getAccounts();
+      const exists = accounts.some((acc) => String(acc.email || "").toLowerCase() === email);
+      if (exists) {
+        showError("An account with this Gmail address already exists. Switch to Existing Account to sign in.");
+        return;
+      }
+
+      accounts.push({ name, age, email, password });
+      saveAccounts(accounts);
+
+      localStorage.setItem(
+        "jf_user_profile",
+        JSON.stringify({ name, age, email })
+      );
+
+      window.location.href = getSafeRedirectUrl();
+    });
+  </script>
+</body>
+</html>
