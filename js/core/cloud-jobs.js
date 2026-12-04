@@ -1,16 +1,14 @@
 // File: js/core/cloud-jobs.js
-// Pure HTML/CSS/JS cross-device job sync (JSONBin REST API + localStorage fallback, no SQL)
+// Pure HTML/CSS/JS job sync helper (uses fetch + localStorage, no SQL or backend required)
 
 window.CloudJobs = (() => {
-  const SHARED_ENDPOINT_URL = "https://api.jsonbin.io/v3/b/6b12d15275de94618d4344e2";
-  const SHARED_API_KEY = "$2a$10$eKlOQgh6o7.8s4vH6TjcvuIkfQgC6rKQ4vTg9UhRjbYNhKP7RPvae";
-  const STORAGE_KEY = "jobfinder_custom_jobs";
+  // Optional: paste a free JSON REST endpoint URL (such as JSONBin) to share posts across devices.
+  // Leave empty ("") to store and sync jobs in the browser via HTML + CSS + JS + localStorage.
+  const SHARED_ENDPOINT_URL = "";
+  const SHARED_API_KEY = "";
 
   function isCloudEnabled() {
-    return (
-      Boolean(SHARED_ENDPOINT_URL && SHARED_ENDPOINT_URL.trim().length > 0) &&
-      Boolean(SHARED_API_KEY && SHARED_API_KEY.trim().length > 0)
-    );
+    return Boolean(SHARED_ENDPOINT_URL && SHARED_ENDPOINT_URL.trim().length > 0);
   }
 
   function getLocalJobs() {
@@ -18,7 +16,7 @@ window.CloudJobs = (() => {
       return SavedStorage.loadCustomJobs();
     }
     try {
-      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      const list = JSON.parse(localStorage.getItem("jobfinder_custom_jobs") || "[]");
       return Array.isArray(list) ? list : [];
     } catch {
       return [];
@@ -31,27 +29,16 @@ window.CloudJobs = (() => {
       SavedStorage.saveCustomJobs(safeList);
       return;
     }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(safeList));
+    localStorage.setItem("jobfinder_custom_jobs", JSON.stringify(safeList));
   }
 
   function buildHeaders() {
     const headers = { "Content-Type": "application/json" };
-    if (SHARED_API_KEY && SHARED_API_KEY.trim().length > 0) {
-      headers["X-Master-Key"] = SHARED_API_KEY.trim();
+    if (SHARED_API_KEY) {
+      headers["X-Master-Key"] = SHARED_API_KEY;
+      headers["Authorization"] = `Bearer ${SHARED_API_KEY}`;
     }
     return headers;
-  }
-
-  function mergeJobs(primaryList, secondaryList) {
-    const map = new Map();
-    [...(Array.isArray(primaryList) ? primaryList : []), ...(Array.isArray(secondaryList) ? secondaryList : [])].forEach(
-      (job) => {
-        if (job && job.id !== undefined && job.id !== null) {
-          map.set(String(job.id), job);
-        }
-      }
-    );
-    return Array.from(map.values());
   }
 
   async function fetchAll() {
@@ -59,14 +46,10 @@ window.CloudJobs = (() => {
     if (!isCloudEnabled()) return localJobs;
 
     try {
-      const res = await fetch(SHARED_ENDPOINT_URL, {
-        headers: buildHeaders(),
-        cache: "no-store"
-      });
+      const res = await fetch(SHARED_ENDPOINT_URL, { headers: buildHeaders() });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-
-      const rawCloud = Array.isArray(data)
+      const cloudJobs = Array.isArray(data)
         ? data
         : Array.isArray(data?.record?.jobs)
         ? data.record.jobs
@@ -74,11 +57,11 @@ window.CloudJobs = (() => {
         ? data.jobs
         : null;
 
-      if (!rawCloud) return localJobs;
-
-      const merged = mergeJobs(rawCloud, localJobs);
-      setLocalJobs(merged);
-      return merged;
+      if (cloudJobs) {
+        setLocalJobs(cloudJobs);
+        return cloudJobs;
+      }
+      return localJobs;
     } catch {
       return localJobs;
     }
@@ -100,19 +83,15 @@ window.CloudJobs = (() => {
   }
 
   async function upsertJob(job) {
-    const latestFromCloud = await fetchAll();
-    const idx = latestFromCloud.findIndex((item) => String(item.id) === String(job.id));
-    const next =
-      idx >= 0
-        ? latestFromCloud.map((item, i) => (i === idx ? { ...item, ...job } : item))
-        : [job, ...latestFromCloud];
+    const current = getLocalJobs();
+    const idx = current.findIndex((item) => String(item.id) === String(job.id));
+    const next = idx >= 0 ? current.map((item, i) => (i === idx ? job : item)) : [job, ...current];
     setLocalJobs(next);
     return syncListToCloud(next);
   }
 
   async function deleteJob(id) {
-    const latestFromCloud = await fetchAll();
-    const next = latestFromCloud.filter((item) => String(item.id) !== String(id));
+    const next = getLocalJobs().filter((item) => String(item.id) !== String(id));
     setLocalJobs(next);
     return syncListToCloud(next);
   }
