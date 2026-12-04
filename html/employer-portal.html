@@ -6,376 +6,284 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Employer Portal | JobFinder Near Me</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232557a7'><path d='M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z'/></svg>" />
-  <script>
-    if (!localStorage.getItem("jf_user_profile")) {
-      window.location.replace("login.html?redirect=employer-portal.html");
-    }
-  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/components.css" />
   <style>
-    html, body {
-      min-height: 100vh;
-      margin: 0;
-      font-family: 'Inter', sans-serif;
-      background: var(--bg-main, #f8fafc);
-      color: var(--text-primary, #0f172a);
+    :root {
+      --primary-gradient: linear-gradient(135deg, #2557a7 0%, #3b82f6 100%);
+      --shadow-elevation: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
     }
-    html.dark-mode,
-    body.dark-mode {
-      background-color: #0f172a !important;
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-main, #f8fafc);
+      font-family: 'Inter', sans-serif;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    h1, h2, h3, .brand-name {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 0.75rem 1.25rem;
+      backdrop-filter: blur(10px);
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      position: relative;
+      z-index: 100;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem 1rem;
     }
     .portal-container {
-      max-width: 1100px;
-      margin: 2rem auto 4rem;
-      padding: 0 1.25rem;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: clamp(1.25rem, 3vw, 2.5rem) clamp(0.85rem, 2.5vw, 1.5rem) 4.5rem;
+    }
+    .portal-header {
+      background: var(--primary-gradient);
+      color: #ffffff;
+      padding: clamp(1.35rem, 3vw, 2.25rem);
+      border-radius: 20px;
+      margin-bottom: 1.75rem;
+      box-shadow: 0 20px 40px -15px rgba(37, 87, 167, 0.25);
       display: flex;
-      flex-direction: column;
-      gap: 2rem;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .portal-header h1 {
+      font-size: clamp(1.4rem, 2.8vw, 2rem);
+      font-weight: 800;
+      margin: 0 0 0.35rem;
+      letter-spacing: -0.02em;
+    }
+    .portal-header p {
+      margin: 0;
+      opacity: 0.95;
+      font-size: clamp(0.88rem, 1.3vw, 1rem);
+    }
+    .back-link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.7rem 1.25rem;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #2557a7;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .portal-grid {
+      display: grid;
+      grid-template-columns: minmax(300px, 1.15fr) minmax(280px, 0.85fr);
+      gap: 1.5rem;
+      align-items: start;
     }
     .portal-card {
-      background: var(--bg-card, #ffffff);
-      border: 1px solid var(--border-color, #cbd5e1);
-      border-radius: 16px;
-      padding: 1.5rem;
-      box-shadow: 0 10px 25px -10px rgba(0, 0, 0, 0.06);
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: clamp(1.15rem, 2.5vw, 1.75rem);
+      box-shadow: var(--shadow-elevation);
+      min-width: 0;
     }
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 1rem;
     }
     .form-field {
       display: flex;
       flex-direction: column;
       gap: 0.35rem;
+      min-width: 0;
     }
-    .form-field.full-width {
+    .form-field.full {
       grid-column: 1 / -1;
     }
     .form-field label {
       font-size: 0.84rem;
       font-weight: 700;
-      color: var(--text-primary, #0f172a);
+      color: var(--text-primary);
     }
     .form-field input,
     .form-field select,
     .form-field textarea {
       width: 100%;
-      box-sizing: border-box;
-      padding: 0.7rem 0.9rem;
+      padding: 0.72rem 0.9rem;
+      border: 1px solid var(--border-color);
       border-radius: 10px;
-      border: 1px solid var(--border-color, #cbd5e1);
-      background: var(--bg-subtle, #f8fafc);
-      color: var(--text-primary, #0f172a);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
       font-family: inherit;
       font-size: 0.92rem;
     }
-    .checkbox-field {
+    .posted-list {
       display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      padding: 0.75rem 0.95rem;
-      border-radius: 10px;
-      border: 1px solid var(--border-color, #cbd5e1);
-      background: var(--bg-subtle, #f8fafc);
-      cursor: pointer;
+      flex-direction: column;
+      gap: 0.9rem;
     }
-    .checkbox-field input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      margin: 0;
-      accent-color: #2557a7;
-      cursor: pointer;
-    }
-    .btn-primary-portal {
-      padding: 0.75rem 1.35rem;
-      border-radius: 10px;
-      border: none;
-      background: #2557a7;
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 0.92rem;
-      cursor: pointer;
-    }
-    .btn-primary-portal:hover {
-      background: #1d4ed8;
-    }
-    .btn-secondary-portal {
-      padding: 0.72rem 1.15rem;
-      border-radius: 10px;
-      border: 1px solid var(--border-color, #cbd5e1);
-      background: var(--bg-subtle, #f1f5f9);
-      color: var(--text-primary, #0f172a);
-      font-weight: 600;
-      font-size: 0.88rem;
-      cursor: pointer;
-    }
-    .posted-job-item {
-      padding: 1rem 1.15rem;
-      border-radius: 12px;
-      border: 1px solid var(--border-color, #e2e8f0);
-      background: var(--bg-subtle, #f8fafc);
+    .posted-item {
+      padding: 1rem;
+      border-radius: 14px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-    .job-actions {
-      display: flex;
+      flex-direction: column;
       gap: 0.45rem;
-      align-items: center;
+      overflow-wrap: anywhere;
     }
-    .owner-badge {
-      display: inline-block;
-      padding: 0.15rem 0.55rem;
-      border-radius: 999px;
-      background: rgba(37, 87, 167, 0.1);
-      color: #2557a7;
-      font-size: 0.75rem;
-      font-weight: 700;
-      margin-left: 0.4rem;
+    @media (max-width: 900px) {
+      .portal-grid {
+        grid-template-columns: 1fr;
+      }
     }
-    .student-badge {
-      display: inline-block;
-      padding: 0.15rem 0.55rem;
-      border-radius: 999px;
-      background: rgba(5, 150, 105, 0.12);
-      color: #059669;
-      font-size: 0.75rem;
-      font-weight: 700;
-      margin-left: 0.35rem;
-    }
-    .resume-box {
-      padding: 1.15rem 1.25rem;
-      border-radius: 12px;
-      border: 1px solid var(--border-color, #e2e8f0);
-      background: var(--bg-subtle, #f8fafc);
-    }
-    .resume-entry + .resume-entry {
-      margin-top: 1rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border-color, #e2e8f0);
-    }
-    .skill-pill {
-      display: inline-block;
-      padding: 0.2rem 0.6rem;
-      border-radius: 999px;
-      background: rgba(37, 87, 167, 0.12);
-      color: #2557a7;
-      font-size: 0.78rem;
-      font-weight: 600;
-      margin-right: 0.35rem;
-      margin-top: 0.25rem;
-    }
-    .modal.hidden {
-      display: none !important;
-      pointer-events: none !important;
-    }
-    body.dark-mode .skill-pill,
-    body.dark-mode .owner-badge {
-      background: rgba(96, 165, 250, 0.16);
-      color: #60a5fa;
-    }
-    body.dark-mode .student-badge {
-      background: rgba(52, 211, 153, 0.16);
-      color: #34d399;
-    }
-    @media (max-width: 720px) {
+    @media (max-width: 820px) {
+      .navbar {
+        padding: 0.65rem 1rem;
+      }
+      .nav-links {
+        gap: 0.5rem;
+      }
       .form-grid {
         grid-template-columns: 1fr;
+      }
+      .back-link-btn {
+        width: 100%;
       }
     }
   </style>
 </head>
 <body>
-  <header class="navbar" style="backdrop-filter: blur(10px); background: var(--bg-card); border-bottom: 1px solid var(--border-color); position: relative; z-index: 100;">
+  <header class="navbar">
     <div class="nav-brand">
       <span class="brand-name">JobFinder <strong>Near Me</strong></span>
     </div>
-    <nav class="nav-links" style="display: flex; align-items: center; gap: 1rem; position: relative; z-index: 110;">
+    <nav class="nav-links">
       <a href="../jobs.html" class="nav-link">Find Jobs</a>
       <a href="saved-jobs.html" class="nav-link">
         Saved Jobs <span id="saved-count-badge" class="badge">0</span>
       </a>
       <a href="employer-portal.html" class="nav-link active">Post a Job</a>
       <span style="color: var(--border-color);">|</span>
-
-      <button id="resume-btn" class="icon-btn" type="button" style="font-size: 0.85rem; font-weight: 600; white-space: nowrap; width: auto; padding: 0.4rem 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-card); color: var(--text-primary); pointer-events: auto; cursor: pointer;">My Resume</button>
-
-      <div id="auth-container" style="display: flex; align-items: center; gap: 0.5rem; pointer-events: auto;"></div>
-
-      <button id="theme-toggle" class="icon-btn" title="Toggle Dark Mode" style="font-size: 0.85rem; font-weight: 600; cursor: pointer; pointer-events: auto; position: relative; z-index: 120;">Dark</button>
+      <a href="login.html?redirect=employer-portal.html" id="sign-in-btn" class="icon-btn" style="font-size: 0.85rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; padding: 0.4rem 0.75rem; white-space: nowrap; width: auto; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-card); color: var(--text-primary);">Sign In</a>
+      <button id="theme-toggle" class="icon-btn" title="Toggle Dark Mode" style="font-size: 0.85rem; font-weight: 600; cursor: pointer;">Dark</button>
     </nav>
   </header>
 
   <main class="portal-container">
-    <div>
-      <h1 style="margin: 0 0 0.35rem; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.85rem;">Employer Portal</h1>
-      <p style="margin: 0; color: var(--text-secondary, #475569);">Post local job openings under your account and review resumes submitted by applicants.</p>
-    </div>
+    <section class="portal-header">
+      <div>
+        <h1>Post a Job Opening</h1>
+        <p>Publish student-friendly shifts, OJT roles, and local openings with Metro Cebu map coordinates.</p>
+      </div>
+      <a href="../jobs.html" class="back-link-btn">&larr; Back to Find Jobs</a>
+    </section>
 
-    <!-- Post / Edit a Job Section -->
-    <section id="post-job-section" class="portal-card">
-      <h2 id="job-form-heading" style="margin: 0 0 0.3rem; font-size: 1.2rem; font-family: 'Plus Jakarta Sans', sans-serif;">Post a New Job</h2>
-      <p style="margin: 0 0 1.25rem; font-size: 0.86rem; color: var(--text-secondary, #475569);">
-        Each job is linked to your signed-in account so only you can edit or delete your own posts.
-      </p>
+    <div class="portal-grid">
+      <section class="portal-card">
+        <h2 style="margin: 0 0 1rem; font-size: 1.2rem; font-weight: 800;">Job Details</h2>
+        <form id="post-job-form" class="form-grid">
+          <div class="form-field">
+            <label for="job-title">Job Title *</label>
+            <input type="text" id="job-title" required placeholder="e.g., Part-Time Barista or IT Intern" />
+          </div>
 
-      <form id="post-job-form" class="form-grid">
-        <div class="form-field">
-          <label for="job-title">Job Title *</label>
-          <input type="text" id="job-title" required placeholder="e.g., Junior Frontend Developer" />
-        </div>
+          <div class="form-field">
+            <label for="job-company">Company / Business Name *</label>
+            <input type="text" id="job-company" required placeholder="e.g., Cebu Brew Hub" />
+          </div>
 
-        <div class="form-field">
-          <label for="job-company">Company Name *</label>
-          <input type="text" id="job-company" required placeholder="e.g., Cebu Tech Solutions" />
-        </div>
+          <div class="form-field">
+            <label for="job-area">Metro Cebu Hub *</label>
+            <select id="job-area">
+              <option value="10.3308,123.9063|Cebu IT Park, Lahug">Cebu IT Park, Lahug</option>
+              <option value="10.3089,124.0016|Mactan Newtown, Lapu-Lapu">Mactan Newtown, Lapu-Lapu</option>
+              <option value="10.3181,123.9056|Cebu Business Park (Ayala)">Cebu Business Park (Ayala)</option>
+              <option value="10.3333,123.9333|Mandaue City Centro">Mandaue City Centro</option>
+              <option value="10.3236,123.9794|MEPZ 1, Lapu-Lapu">MEPZ 1, Lapu-Lapu</option>
+            </select>
+          </div>
 
-        <div class="form-field full-width">
-          <label for="job-actual-location">Actual Location (Paste Coordinates or Google Maps Link) *</label>
-          <input
-            type="text"
-            id="job-actual-location"
-            required
-            placeholder="e.g., 10.3089, 124.0016 or Google Maps link"
-          />
-        </div>
+          <div class="form-field">
+            <label for="job-type">Employment Type *</label>
+            <select id="job-type">
+              <option value="part-time">Part-time</option>
+              <option value="full-time">Full-time</option>
+            </select>
+          </div>
 
-        <div class="form-field">
-          <label for="job-location-label">Location Label / Area Name *</label>
-          <input type="text" id="job-location-label" required placeholder="e.g., Mactan Newtown, Lapu-Lapu City" />
-        </div>
+          <div class="form-field">
+            <label for="job-setup">Work Setup *</label>
+            <select id="job-setup">
+              <option value="onsite">On-site</option>
+              <option value="hybrid">Hybrid</option>
+              <option value="remote">Remote</option>
+            </select>
+          </div>
 
-        <div class="form-field">
-          <label for="job-hub-preset">Coordinate Preset Fallback (Optional)</label>
-          <select id="job-hub-preset">
-            <option value="">-- Select only if pasting a text address without numbers --</option>
-            <option value="10.3308,123.9063">Cebu IT Park, Lahug (10.3308, 123.9063)</option>
-            <option value="10.3089,124.0016">Mactan Newtown, Lapu-Lapu (10.3089, 124.0016)</option>
-            <option value="10.3181,123.9056">Cebu Business Park, Ayala (10.3181, 123.9056)</option>
-            <option value="10.3333,123.9333">Mandaue City Centro (10.3333, 123.9333)</option>
-            <option value="10.3236,123.9794">MEPZ 1, Lapu-Lapu (10.3236, 123.9794)</option>
-          </select>
-        </div>
+          <div class="form-field">
+            <label for="job-pay">Compensation / Allowance</label>
+            <input type="text" id="job-pay" placeholder="e.g., ₱8,000 - ₱12,000/mo" />
+          </div>
 
-        <div class="form-field">
-          <label for="job-salary-min">Minimum Monthly Salary (PHP) *</label>
-          <input type="number" id="job-salary-min" min="0" step="500" required placeholder="e.g., 18000" />
-        </div>
+          <div class="form-field full">
+            <label for="job-desc">Schedule &amp; Role Summary *</label>
+            <textarea id="job-desc" rows="3" required placeholder="Describe shift flexibility, student requirements, and responsibilities..."></textarea>
+          </div>
 
-        <div class="form-field">
-          <label for="job-salary-max">Maximum Monthly Salary (PHP) *</label>
-          <input type="number" id="job-salary-max" min="0" step="500" required placeholder="e.g., 25000" />
-        </div>
+          <div class="form-field full">
+            <button type="submit" class="btn-primary" style="width: 100%; padding: 0.85rem 1.2rem; border-radius: 12px; font-weight: 700; font-size: 0.95rem; cursor: pointer;">Publish Job Listing</button>
+          </div>
+        </form>
+        <p id="post-status-msg" style="display: none; margin: 0.85rem 0 0; font-size: 0.88rem; font-weight: 600; color: #16a34a;"></p>
+      </section>
 
-        <div class="form-field">
-          <label for="job-setup">Work Setup</label>
-          <select id="job-setup">
-            <option value="onsite">On-site</option>
-            <option value="hybrid">Hybrid</option>
-            <option value="remote">Remote</option>
-          </select>
-        </div>
-
-        <div class="form-field">
-          <label for="job-type">Employment Type</label>
-          <select id="job-type">
-            <option value="full-time">Full-time</option>
-            <option value="part-time">Part-time</option>
-          </select>
-        </div>
-
-        <div class="form-field">
-          <label for="job-min-age">Minimum Age Requirement</label>
-          <input type="number" id="job-min-age" min="15" max="65" value="18" />
-        </div>
-
-        <div class="form-field">
-          <label for="job-apply-email">HR / Application Email</label>
-          <input type="email" id="job-apply-email" placeholder="e.g., hr@company.ph" />
-        </div>
-
-        <div class="form-field full-width">
-          <label class="checkbox-field" for="job-student-friendly">
-            <input type="checkbox" id="job-student-friendly" />
-            <span>
-              <strong>Student-Friendly Role</strong>
-              <span style="display: block; font-size: 0.78rem; font-weight: 500; color: var(--text-secondary, #475569);">
-                Open to students, part-time shifts, internships/OJT, or schedules flexible around classes.
-              </span>
-            </span>
-          </label>
-        </div>
-
-        <div class="form-field">
-          <label for="job-requirements">Requirements (comma-separated)</label>
-          <input type="text" id="job-requirements" placeholder="e.g., HTML/CSS, Good communication" />
-        </div>
-
-        <div class="form-field">
-          <label for="job-perks">Benefits &amp; Perks (comma-separated)</label>
-          <input type="text" id="job-perks" placeholder="e.g., HMO, Meal allowance, Shuttle" />
-        </div>
-
-        <div class="form-field full-width">
-          <label for="job-description">Job Description &amp; Qualifications *</label>
-          <textarea id="job-description" rows="3" required placeholder="Describe key responsibilities, required skills, and schedule..."></textarea>
-        </div>
-
-        <div class="form-field full-width" style="flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
-          <span id="post-job-status" style="font-size: 0.86rem; font-weight: 600;"></span>
-          <div style="display: flex; gap: 0.6rem; align-items: center;">
-            <button type="button" id="cancel-edit-job-btn" class="btn-secondary-portal" style="display: none;">Cancel Edit</button>
-            <button type="submit" id="submit-job-btn" class="btn-primary-portal">Publish Job</button>
+      <aside class="portal-card">
+        <h2 style="margin: 0 0 0.85rem; font-size: 1.15rem; font-weight: 800;">Recently Posted</h2>
+        <div id="posted-jobs-list" class="posted-list">
+          <div class="posted-item">
+            <strong style="color: var(--text-primary);">No custom postings yet</strong>
+            <span style="font-size: 0.84rem; color: var(--text-secondary);">Listings you publish here are saved locally in your browser.</span>
           </div>
         </div>
-      </form>
-
-      <div style="margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border-color, #e2e8f0);">
-        <h3 style="margin: 0 0 0.85rem; font-size: 1rem;">Posted Custom Jobs</h3>
-        <div id="posted-jobs-list" style="display: flex; flex-direction: column; gap: 0.75rem;">
-          <p style="margin: 0; font-size: 0.88rem; color: var(--text-secondary, #475569);">No custom jobs posted yet.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Posted Applicant Resumes Section -->
-    <section id="employer-resumes-section" class="portal-card">
-      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1.15rem;">
-        <div>
-          <h2 style="margin: 0; font-size: 1.2rem; font-family: 'Plus Jakarta Sans', sans-serif;">Posted Applicant Resumes</h2>
-        </div>
-
-        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-          <button id="refresh-employer-resume-btn" type="button" style="padding: 0.5rem 0.85rem; border-radius: 8px; border: 1px solid var(--border-color, #cbd5e1); background: var(--bg-subtle, #f1f5f9); color: inherit; font-weight: 600; cursor: pointer;">
-            Refresh
-          </button>
-        </div>
-      </div>
-
-      <div id="employer-resume-card" class="resume-box">
-        <p style="margin: 0; color: var(--text-secondary, #475569);">No applicant resume found yet.</p>
-      </div>
-    </section>
+      </aside>
+    </div>
   </main>
 
+  <script src="../js/core/utils.js"></script>
   <script src="../js/core/storage.js"></script>
-  <script src="../js/components/resume-modal.js"></script>
+  <script src="../js/core/auth.js"></script>
   <script>
+    const CUSTOM_JOBS_KEY = "jf_custom_jobs";
+
     const themeBtn = document.getElementById("theme-toggle");
-    const isStoredDark = (window.SavedStorage && SavedStorage.getTheme && SavedStorage.getTheme() === "dark") || localStorage.getItem("jf_theme") === "dark";
+    const isStoredDark = (window.SavedStorage && SavedStorage.getTheme() === "dark") || localStorage.getItem("jf_theme") === "dark";
     if (isStoredDark) {
       document.documentElement.classList.add("dark-mode");
       document.body.classList.add("dark-mode");
       themeBtn.textContent = "Light";
+    } else {
+      themeBtn.textContent = "Dark";
     }
-    themeBtn?.addEventListener("click", () => {
+    themeBtn.addEventListener("click", () => {
       const isDark = document.documentElement.classList.toggle("dark-mode");
       document.body.classList.toggle("dark-mode", isDark);
       const themeVal = isDark ? "dark" : "light";
@@ -384,460 +292,70 @@
       themeBtn.textContent = isDark ? "Light" : "Dark";
     });
 
-    function getCurrentUser() {
+    function getCustomJobs() {
       try {
-        return JSON.parse(localStorage.getItem("jf_user_profile") || "null");
+        const list = JSON.parse(localStorage.getItem(CUSTOM_JOBS_KEY) || "[]");
+        return Array.isArray(list) ? list : [];
       } catch {
-        return null;
+        return [];
       }
     }
 
-    function getCurrentUserEmail() {
-      const user = getCurrentUser();
-      return user && user.email ? String(user.email).trim().toLowerCase() : "";
-    }
-
-    function canManageJob(job) {
-      const currentEmail = getCurrentUserEmail();
-      if (!currentEmail) return false;
-      const ownerEmail = job && job.postedByEmail ? String(job.postedByEmail).trim().toLowerCase() : "";
-      if (!ownerEmail) return false;
-      return ownerEmail === currentEmail;
-    }
-
-    function updatePortalSavedBadge() {
-      const badge = document.getElementById("saved-count-badge");
-      if (!badge) return;
-      if (window.SavedStorage && typeof SavedStorage.count === "function") {
-        badge.textContent = SavedStorage.count();
-      }
-    }
-
-    function initPortalAuth() {
-      const authContainer = document.getElementById("auth-container");
-      if (!authContainer) return;
-      const user = getCurrentUser();
-      if (user) {
-        authContainer.innerHTML = `
-          <div style="display: flex; align-items: center; gap: 0.6rem; background: var(--bg-subtle); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-color);">
-            <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-primary);">${escapeHtml(user.name)}</span>
-            <button id="portal-signout-btn" type="button" style="background: none; border: none; color: #dc2626; font-size: 0.75rem; font-weight: 700; cursor: pointer;" title="Sign Out">Sign Out</button>
-          </div>
-        `;
-        document.getElementById("portal-signout-btn")?.addEventListener("click", () => {
-          localStorage.removeItem("jf_user_profile");
-          window.location.replace("login.html?redirect=employer-portal.html");
-        });
-        return;
-      }
-      authContainer.innerHTML = `
-        <a href="login.html?redirect=employer-portal.html" class="btn-secondary" style="padding: 0.5rem 1rem; border-radius: 10px; font-weight: 600; font-size: 0.88rem; text-decoration: none; display: inline-flex; align-items: center;">Sign In</a>
-      `;
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function isValidLatLng(lat, lng) {
-      return !isNaN(lat) && !isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
-    }
-
-    function parseActualLocation(rawInput, fallbackPresetValue) {
-      const text = String(rawInput || "").trim();
-
-      const bangMatch = text.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
-      if (bangMatch) {
-        const lat = Number(bangMatch[1]);
-        const lng = Number(bangMatch[2]);
-        if (isValidLatLng(lat, lng)) return { lat, lng };
-      }
-
-      const atMatch = text.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/);
-      if (atMatch) {
-        const lat = Number(atMatch[1]);
-        const lng = Number(atMatch[2]);
-        if (isValidLatLng(lat, lng)) return { lat, lng };
-      }
-
-      const queryMatch = text.match(/[?&](?:q|query|ll|center)=(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/i)
-        || text.match(/#map=\d+\/(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)/);
-      if (queryMatch) {
-        const lat = Number(queryMatch[1]);
-        const lng = Number(queryMatch[2]);
-        if (isValidLatLng(lat, lng)) return { lat, lng };
-      }
-
-      const pairMatch = text.match(/(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)(?!\s*z\b)/i);
-      if (pairMatch) {
-        const lat = Number(pairMatch[1]);
-        const lng = Number(pairMatch[2]);
-        if (isValidLatLng(lat, lng)) return { lat, lng };
-      }
-
-      if (fallbackPresetValue) {
-        const [pLat, pLng] = fallbackPresetValue.split(",").map(Number);
-        if (isValidLatLng(pLat, pLng)) return { lat: pLat, lng: pLng };
-      }
-
-      return null;
-    }
-
-    updatePortalSavedBadge();
-    initPortalAuth();
-
-    // Post & Edit a Job Logic
-    (() => {
-      const form = document.getElementById("post-job-form");
-      const headingEl = document.getElementById("job-form-heading");
-      const submitBtn = document.getElementById("submit-job-btn");
-      const cancelEditBtn = document.getElementById("cancel-edit-job-btn");
-      const statusEl = document.getElementById("post-job-status");
+    function renderPostedJobs() {
       const listEl = document.getElementById("posted-jobs-list");
+      const jobs = getCustomJobs();
+      if (!jobs.length) return;
+      listEl.innerHTML = jobs
+        .map(
+          (job) => `
+          <div class="posted-item">
+            <strong style="color: var(--text-primary);">${job.title}</strong>
+            <span style="font-size: 0.84rem; color: var(--text-secondary);">${job.company} &bull; ${job.locationName}</span>
+            <span style="font-size: 0.78rem; font-weight: 600; color: #2557a7;">${job.type} &bull; ${job.setup}${job.pay ? ` &bull; ${job.pay}` : ""}</span>
+          </div>
+        `
+        )
+        .join("");
+    }
 
-      const LEGACY_SEEDED_IDS = new Set([
-        "real-cebu-job-1",
-        "real-cebu-job-2",
-        "real-cebu-job-3",
-        "real-cebu-job-4",
-        "real-cebu-job-5"
-      ]);
+    document.getElementById("post-job-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("job-title").value.trim();
+      const company = document.getElementById("job-company").value.trim();
+      const [coordsStr, locationName] = document.getElementById("job-area").value.split("|");
+      const [latStr, lngStr] = (coordsStr || "10.3308,123.9063").split(",");
+      const type = document.getElementById("job-type").value;
+      const setup = document.getElementById("job-setup").value;
+      const pay = document.getElementById("job-pay").value.trim();
+      const description = document.getElementById("job-desc").value.trim();
 
-      let editingJobId = null;
-
-      function loadJobs() {
-        if (!window.SavedStorage || typeof SavedStorage.loadCustomJobs !== "function") {
-          return [];
-        }
-        const raw = SavedStorage.loadCustomJobs();
-        const filtered = raw.filter((j) => !LEGACY_SEEDED_IDS.has(String(j.id)));
-        if (filtered.length !== raw.length) {
-          saveJobs(filtered);
-        }
-        return filtered;
-      }
-
-      function saveJobs(jobs) {
-        if (window.SavedStorage && typeof SavedStorage.saveCustomJobs === "function") {
-          SavedStorage.saveCustomJobs(jobs);
-        }
-      }
-
-      function resetFormMode() {
-        editingJobId = null;
-        form.reset();
-        document.getElementById("job-min-age").value = "18";
-        if (headingEl) headingEl.textContent = "Post a New Job";
-        if (submitBtn) submitBtn.textContent = "Publish Job";
-        if (cancelEditBtn) cancelEditBtn.style.display = "none";
-      }
-
-      function startEditingJob(job) {
-        if (!canManageJob(job)) {
-          statusEl.style.color = "#dc2626";
-          statusEl.textContent = "Only the original author of this job post can edit it.";
-          return;
-        }
-
-        editingJobId = String(job.id);
-        document.getElementById("job-title").value = job.title || "";
-        document.getElementById("job-company").value = job.company || "";
-        document.getElementById("job-actual-location").value =
-          job.locationInput || (job.lat != null && job.lng != null ? `${job.lat}, ${job.lng}` : "");
-        document.getElementById("job-location-label").value = job.locationName || "";
-        document.getElementById("job-hub-preset").value = "";
-        document.getElementById("job-salary-min").value = job.salaryMin ?? "";
-        document.getElementById("job-salary-max").value = job.salaryMax ?? "";
-        document.getElementById("job-setup").value = job.setup || "onsite";
-        document.getElementById("job-type").value = job.type || "full-time";
-        document.getElementById("job-min-age").value = job.minAge ?? 18;
-        document.getElementById("job-apply-email").value = job.applyEmail || "";
-        document.getElementById("job-student-friendly").checked = Boolean(job.studentFriendly);
-        document.getElementById("job-requirements").value = Array.isArray(job.requirements)
-          ? job.requirements.join(", ")
-          : "";
-        document.getElementById("job-perks").value = Array.isArray(job.perks)
-          ? job.perks.join(", ")
-          : "";
-        document.getElementById("job-description").value = job.description || "";
-
-        if (headingEl) headingEl.textContent = "Edit Your Job Post";
-        if (submitBtn) submitBtn.textContent = "Save Changes";
-        if (cancelEditBtn) cancelEditBtn.style.display = "inline-block";
-        statusEl.style.color = "#2557a7";
-        statusEl.textContent = `Editing "${job.title}". Update the fields and click Save Changes.`;
-
-        document.getElementById("post-job-section")?.scrollIntoView({ behavior: "smooth" });
-      }
-
-      cancelEditBtn?.addEventListener("click", () => {
-        resetFormMode();
-        statusEl.textContent = "";
-      });
-
-      function renderJobs() {
-        const jobs = loadJobs();
-        if (!jobs.length) {
-          listEl.innerHTML = `<p style="margin: 0; font-size: 0.88rem; color: var(--text-secondary, #475569);">No custom jobs posted yet.</p>`;
-          return;
-        }
-
-        listEl.innerHTML = jobs.map((job) => {
-          const isOwner = canManageJob(job);
-          const authorLabel = job.postedByName || job.postedByEmail || "Unknown Author";
-          const ownerText = isOwner
-            ? `Your Post (${escapeHtml(authorLabel)})`
-            : `Posted by ${escapeHtml(authorLabel)}`;
-
-          const studentTagHtml = job.studentFriendly
-            ? `<span class="student-badge">Student-Friendly</span>`
-            : "";
-
-          const actionHtml = isOwner
-            ? `
-              <div class="job-actions">
-                <button type="button" data-edit-job="${escapeHtml(job.id)}" style="padding: 0.35rem 0.7rem; border-radius: 8px; border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8; font-size: 0.8rem; font-weight: 600; cursor: pointer;">Edit</button>
-                <button type="button" data-delete-job="${escapeHtml(job.id)}" style="padding: 0.35rem 0.7rem; border-radius: 8px; border: 1px solid #fecaca; background: #fef2f2; color: #991b1b; font-size: 0.8rem; font-weight: 600; cursor: pointer;">Delete</button>
-              </div>
-            `
-            : `<span style="font-size: 0.78rem; font-weight: 600; color: var(--text-secondary, #64748b);">View only (author only)</span>`;
-
-          return `
-            <div class="posted-job-item">
-              <div>
-                <div>
-                  <strong style="font-size: 1rem;">${escapeHtml(job.title)}</strong>
-                  <span class="owner-badge">${ownerText}</span>
-                  ${studentTagHtml}
-                </div>
-                <div style="font-size: 0.88rem; color: #2557a7; font-weight: 600; margin-top: 0.15rem;">${escapeHtml(job.company)} &bull; ${escapeHtml(job.locationName || "Actual Pin")}</div>
-                <div style="font-size: 0.8rem; color: var(--text-secondary, #475569); margin-top: 0.25rem;">
-                  ${escapeHtml(job.setup)} &bull; ${escapeHtml(job.type)} &bull; Min Age: ${escapeHtml(job.minAge)} &bull; PHP ${Number(job.salaryMin || 0).toLocaleString()} - ${Number(job.salaryMax || 0).toLocaleString()} &bull; Coordinates: ${Number(job.lat).toFixed(4)}, ${Number(job.lng).toFixed(4)}
-                </div>
-                <p style="margin: 0.45rem 0 0; font-size: 0.86rem; line-height: 1.45; white-space: pre-wrap;">${escapeHtml(job.description)}</p>
-              </div>
-              <div>${actionHtml}</div>
-            </div>
-          `;
-        }).join("");
-
-        listEl.querySelectorAll("[data-edit-job]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const id = btn.getAttribute("data-edit-job");
-            const targetJob = loadJobs().find((j) => String(j.id) === String(id));
-            if (targetJob) startEditingJob(targetJob);
-          });
-        });
-
-        listEl.querySelectorAll("[data-delete-job]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const id = btn.getAttribute("data-delete-job");
-            const targetJob = loadJobs().find((j) => String(j.id) === String(id));
-            if (!targetJob || !canManageJob(targetJob)) {
-              statusEl.style.color = "#dc2626";
-              statusEl.textContent = "Only the original author of this job post can delete it.";
-              return;
-            }
-            if (editingJobId === String(id)) {
-              resetFormMode();
-            }
-            if (window.SavedStorage && typeof SavedStorage.deleteCustomJob === "function") {
-              SavedStorage.deleteCustomJob(id);
-              renderJobs();
-              statusEl.style.color = "#16a34a";
-              statusEl.textContent = "Your job post has been deleted.";
-            }
-          });
-        });
-      }
-
-      form?.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const currentUser = getCurrentUser();
-        if (!currentUser || !currentUser.email) {
-          statusEl.style.color = "#dc2626";
-          statusEl.textContent = "Please sign in before publishing or editing a job post.";
-          return;
-        }
-
-        const title = document.getElementById("job-title").value.trim();
-        const company = document.getElementById("job-company").value.trim();
-        const rawLocation = document.getElementById("job-actual-location").value.trim();
-        const locationName = document.getElementById("job-location-label").value.trim();
-        const presetVal = document.getElementById("job-hub-preset").value;
-        const salaryMin = Number(document.getElementById("job-salary-min").value);
-        const salaryMax = Number(document.getElementById("job-salary-max").value);
-        const description = document.getElementById("job-description").value.trim();
-        const studentFriendly = Boolean(document.getElementById("job-student-friendly")?.checked);
-
-        if (!title || !company || !rawLocation || !locationName || !description) {
-          statusEl.style.color = "#dc2626";
-          statusEl.textContent = "Please complete all required fields, including the actual location.";
-          return;
-        }
-
-        if (salaryMax < salaryMin) {
-          statusEl.style.color = "#dc2626";
-          statusEl.textContent = "Maximum salary must be greater than or equal to minimum salary.";
-          return;
-        }
-
-        const coords = parseActualLocation(rawLocation, presetVal);
-        if (!coords) {
-          statusEl.style.color = "#dc2626";
-          statusEl.textContent = "Please paste coordinates (e.g. 10.3089, 124.0016), a Google Maps link with coordinates, or choose a coordinate preset.";
-          return;
-        }
-
-        const reqRaw = document.getElementById("job-requirements").value;
-        const perksRaw = document.getElementById("job-perks").value;
-
-        const jobFields = {
+      const nextJobs = [
+        {
+          id: "custom-" + Date.now(),
           title,
           company,
           locationName,
-          locationInput: rawLocation,
-          lat: coords.lat,
-          lng: coords.lng,
-          verified: true,
-          salaryMin,
-          salaryMax,
-          minAge: Number(document.getElementById("job-min-age").value) || 18,
-          setup: document.getElementById("job-setup").value,
-          type: document.getElementById("job-type").value,
-          studentFriendly,
+          lat: Number(latStr) || 10.3308,
+          lng: Number(lngStr) || 123.9063,
+          type,
+          setup,
+          pay,
           description,
-          requirements: reqRaw ? reqRaw.split(",").map((s) => s.trim()).filter(Boolean) : ["Relevant experience"],
-          perks: perksRaw ? perksRaw.split(",").map((s) => s.trim()).filter(Boolean) : ["Standard benefits"],
-          applyEmail: document.getElementById("job-apply-email").value.trim() || currentUser.email,
-          applyUrl: /^https?:\/\//i.test(rawLocation) ? rawLocation : ""
-        };
+          studentFriendly: true,
+          minAge: 18
+        },
+        ...getCustomJobs()
+      ];
 
-        if (editingJobId) {
-          const allJobs = loadJobs();
-          const existingIndex = allJobs.findIndex((j) => String(j.id) === String(editingJobId));
-          if (existingIndex === -1 || !canManageJob(allJobs[existingIndex])) {
-            statusEl.style.color = "#dc2626";
-            statusEl.textContent = "Unable to save changes: only the author can edit this job post.";
-            return;
-          }
+      localStorage.setItem(CUSTOM_JOBS_KEY, JSON.stringify(nextJobs));
+      e.target.reset();
+      const statusEl = document.getElementById("post-status-msg");
+      statusEl.textContent = "Job listing saved locally in your browser.";
+      statusEl.style.display = "block";
+      renderPostedJobs();
+    });
 
-          allJobs[existingIndex] = {
-            ...allJobs[existingIndex],
-            ...jobFields,
-            postedByEmail: allJobs[existingIndex].postedByEmail,
-            postedByName: allJobs[existingIndex].postedByName
-          };
-          saveJobs(allJobs);
-          resetFormMode();
-          renderJobs();
-          statusEl.style.color = "#16a34a";
-          statusEl.textContent = `Updated "${title}" at (${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}).`;
-          return;
-        }
-
-        const newJob = {
-          id: "job-custom-" + Date.now(),
-          ...jobFields,
-          postedAt: new Date().toISOString().slice(0, 10),
-          postedByEmail: String(currentUser.email).trim().toLowerCase(),
-          postedByName: String(currentUser.name || currentUser.email).trim()
-        };
-
-        if (window.SavedStorage && typeof SavedStorage.addCustomJob === "function") {
-          SavedStorage.addCustomJob(newJob);
-        }
-
-        resetFormMode();
-        renderJobs();
-
-        statusEl.style.color = "#16a34a";
-        statusEl.textContent = `Job published under ${newJob.postedByName} at (${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}).`;
-      });
-
-      renderJobs();
-    })();
-
-    // Employer Resume Viewer Logic
-    (() => {
-      const RESUME_PREFIX = "jf_applicant_resume_";
-      const SAVED_PREFIX = "jobfinder_saved_";
-      const cardEl = document.getElementById("employer-resume-card");
-      const refreshBtn = document.getElementById("refresh-employer-resume-btn");
-
-      function readAllResumes() {
-        const items = [];
-        for (let i = 0; i < localStorage.length; i++) {
-          const key = localStorage.key(i);
-          if (!key || !key.startsWith(RESUME_PREFIX)) continue;
-          try {
-            const parsed = JSON.parse(localStorage.getItem(key) || "null");
-            if (parsed && (parsed.fullName || parsed.headline || parsed.fileName)) {
-              items.push({ storageKey: key, ...parsed });
-            }
-          } catch {}
-        }
-        return items.sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
-      }
-
-      function renderResume() {
-        const resumes = readAllResumes();
-        if (!resumes.length) {
-          cardEl.innerHTML = `<p style="margin: 0; color: var(--text-secondary, #475569);">No applicant resume posted in this browser yet.</p>`;
-          return;
-        }
-
-        cardEl.innerHTML = resumes.map((resume) => {
-          const skillsHtml = Array.isArray(resume.skills) && resume.skills.length
-            ? resume.skills.map((s) => `<span class="skill-pill">${escapeHtml(s)}</span>`).join("")
-            : `<span style="font-size: 0.85rem; color: var(--text-secondary, #64748b);">None listed</span>`;
-
-          const fileDownloadHtml = resume.fileDataUrl && resume.fileName
-            ? `<a href="${resume.fileDataUrl}" download="${escapeHtml(resume.fileName)}" style="display: inline-block; padding: 0.45rem 0.85rem; border-radius: 8px; background: #2557a7; color: #ffffff; text-decoration: none; font-size: 0.84rem; font-weight: 700;">Download ${escapeHtml(resume.fileName)}</a>`
-            : `<span style="font-size: 0.84rem; color: var(--text-secondary, #64748b);">No file attached (profile summary only)</span>`;
-
-          const updatedLabel = resume.updatedAt
-            ? new Date(resume.updatedAt).toLocaleString()
-            : "Recently";
-
-          return `
-            <div class="resume-entry">
-              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 1rem;">
-                <div>
-                  <h3 style="margin: 0; font-size: 1.1rem;">${escapeHtml(resume.fullName || "Unnamed Applicant")}</h3>
-                  <div style="font-size: 0.9rem; font-weight: 600; color: #2557a7; margin-top: 0.15rem;">${escapeHtml(resume.headline || "Open to opportunities")}</div>
-                  <div style="font-size: 0.78rem; color: var(--text-secondary, #64748b); margin-top: 0.25rem;">Updated: ${escapeHtml(updatedLabel)}</div>
-                </div>
-                <div>${fileDownloadHtml}</div>
-              </div>
-
-              <div style="margin-top: 0.9rem;">
-                <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary, #64748b);">Skills</div>
-                <div>${skillsHtml}</div>
-              </div>
-
-              <div style="margin-top: 0.9rem;">
-                <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary, #64748b); margin-bottom: 0.2rem;">Summary / Experience</div>
-                <p style="margin: 0; font-size: 0.9rem; line-height: 1.5; white-space: pre-wrap;">${escapeHtml(resume.summary || "No summary provided.")}</p>
-              </div>
-            </div>
-          `;
-        }).join("");
-      }
-
-      refreshBtn?.addEventListener("click", renderResume);
-      window.addEventListener("jf:resume-updated", renderResume);
-      window.addEventListener("storage", (e) => {
-        if (!e.key || e.key.startsWith(RESUME_PREFIX)) renderResume();
-        if (!e.key || e.key.startsWith(SAVED_PREFIX)) updatePortalSavedBadge();
-      });
-
-      renderResume();
-    })();
+    renderPostedJobs();
   </script>
 </body>
 </html>
