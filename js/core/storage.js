@@ -107,6 +107,18 @@ window.SavedStorage = (() => {
     return true;
   }
 
+  function add(id, status = "saved") {
+    return setStatus(id, status);
+  }
+
+  function remove(id) {
+    return setStatus(id, null);
+  }
+
+  function clear() {
+    save({});
+  }
+
   function count() {
     return Object.keys(load()).length;
   }
@@ -153,11 +165,17 @@ window.SavedStorage = (() => {
   return {
     getSavedKey,
     load,
+    getAll: load,
+    getSaved: load,
     save,
     isSaved,
+    has: isSaved,
     getStatus,
     setStatus,
     toggle,
+    add,
+    remove,
+    clear,
     count,
     getAllIds,
     loadCustomJobs,
