@@ -1,5 +1,5 @@
 // File: js/core/auth.js
-// Renders signed-in user state in the navbar without appending age "(21)"
+// Renders signed-in user state in the navbar and routes Sign Out to the proper login.html path
 
 (() => {
   function escapeHtml(str) {
@@ -19,12 +19,14 @@
   }
 
   function getLoginHref() {
-    const path = window.location.pathname || "";
+    const path = window.location.pathname || "/";
     const inHtmlSubdir = path.includes("/html/");
     const currentFile = path.split("/").pop() || "jobs.html";
-    return inHtmlSubdir
-      ? `login.html?redirect=${encodeURIComponent(currentFile)}`
-      : `html/login.html?redirect=${encodeURIComponent("../" + currentFile)}`;
+
+    if (inHtmlSubdir) {
+      return `login.html?redirect=${encodeURIComponent(currentFile)}`;
+    }
+    return `html/login.html?redirect=${encodeURIComponent("../" + currentFile)}`;
   }
 
   function renderAuthNavbar() {
@@ -44,10 +46,15 @@
         </div>
       `;
 
-      document.getElementById("navbar-signout-btn")?.addEventListener("click", () => {
-        localStorage.removeItem("jf_user_profile");
-        window.location.replace(getLoginHref());
-      });
+      const signOutBtn = document.getElementById("navbar-signout-btn");
+      if (signOutBtn) {
+        signOutBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          localStorage.removeItem("jf_user_profile");
+          window.location.replace(getLoginHref());
+        });
+      }
       return;
     }
 
