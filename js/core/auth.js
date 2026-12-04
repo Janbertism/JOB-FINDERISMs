@@ -1,5 +1,5 @@
 // File: js/core/auth.js
-// Renders signed-in user state in the navbar and intercepts Sign Out to prevent broken redirects
+// Renders signed-in user state in the navbar and routes Sign Out cleanly
 
 (() => {
   function escapeHtml(str) {
@@ -39,7 +39,6 @@
     window.location.replace(getLoginHref());
   }
 
-  // Capture-phase listener overrides any broken Sign Out handler in home.js
   document.addEventListener(
     "click",
     (e) => {
