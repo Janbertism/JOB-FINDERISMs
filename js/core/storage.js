@@ -1,129 +1,170 @@
 // File: js/core/storage.js
-// localStorage helpers for saved jobs, application statuses, custom jobs,
-// and theme preference. All keys namespaced under "jobfinder_".
+// Manages per-user saved jobs, application statuses, custom jobs, and theme preferences
 
-const STORAGE_KEY_SAVED = "jobfinder_saved";
-const STORAGE_KEY_CUSTOM = "jobfinder_custom_jobs";
-const STORAGE_KEY_THEME = "jobfinder_theme";
+window.SavedStorage = (() => {
+  const BASE_SAVED_KEY = "jobfinder_saved";
+  const CUSTOM_JOBS_KEY = "jobfinder_custom_jobs";
+  const THEME_KEY = "jobfinder_theme";
 
-const SavedStorage = {
-  // ---------- Saved jobs + application status ----------
-  load() {
+  function getCurrentUserIdentifier() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY_SAVED);
-      if (!raw) return {};
-      const parsed = JSON.parse(raw);
-      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
-    } catch (e) {
-      console.warn("Failed to read saved jobs from localStorage", e);
+      const user = JSON.parse(localStorage.getItem("jf_user_profile") || "null");
+      const rawId = user && (user.email || user.id || user.name);
+      if (!rawId) return "guest";
+      return String(rawId)
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9@._-]/g, "_");
+    } catch {
+      return "guest";
+    }
+  }
+
+  function getSavedKey() {
+    return `${BASE_SAVED_KEY}_${getCurrentUserIdentifier()}`;
+  }
+
+  function migrateLegacySavedIfNeeded(scopedKey) {
+    if (scopedKey === `${BASE_SAVED_KEY}_guest`) return;
+    if (localStorage.getItem(scopedKey) !== null) return;
+
+    const legacyRaw = localStorage.getItem(BASE_SAVED_KEY);
+    if (!legacyRaw) return;
+
+    try {
+      const parsed = JSON.parse(legacyRaw);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed) && Object.keys(parsed).length > 0) {
+        localStorage.setItem(scopedKey, JSON.stringify(parsed));
+      }
+      localStorage.removeItem(BASE_SAVED_KEY);
+    } catch {
+      localStorage.removeItem(BASE_SAVED_KEY);
+    }
+  }
+
+  function notifySavedChanged() {
+    try {
+      window.dispatchEvent(new CustomEvent("jf:saved-jobs-changed"));
+    } catch {}
+  }
+
+  function load() {
+    const key = getSavedKey();
+    migrateLegacySavedIfNeeded(key);
+    try {
+      const raw = JSON.parse(localStorage.getItem(key) || "{}");
+      if (Array.isArray(raw)) {
+        const migrated = {};
+        raw.forEach((id) => {
+          if (id !== null && id !== undefined) migrated[String(id)] = "saved";
+        });
+        save(migrated);
+        return migrated;
+      }
+      return raw && typeof raw === "object" ? raw : {};
+    } catch {
       return {};
     }
-  },
+  }
 
-  save(map) {
-    try {
-      localStorage.setItem(STORAGE_KEY_SAVED, JSON.stringify(map));
-      window.dispatchEvent(new CustomEvent("jf:saved-jobs-changed", { detail: { map } }));
-    } catch (e) {
-      console.warn("Failed to write saved jobs to localStorage", e);
+  function save(map) {
+    localStorage.setItem(getSavedKey(), JSON.stringify(map || {}));
+    notifySavedChanged();
+  }
+
+  function isSaved(id) {
+    const map = load();
+    return Boolean(map[String(id)]);
+  }
+
+  function getStatus(id) {
+    const map = load();
+    return map[String(id)] || null;
+  }
+
+  function setStatus(id, status) {
+    const key = String(id);
+    const map = load();
+    if (status) {
+      map[key] = status;
+    } else {
+      delete map[key];
     }
-  },
-
-  getStatus(jobId) {
-    if (jobId === undefined || jobId === null) return null;
-    return this.load()[String(jobId)] || null;
-  },
-
-  setStatus(jobId, status) {
-    if (jobId === undefined || jobId === null) return this.load();
-    const key = String(jobId);
-    const map = this.load();
-    if (status) map[key] = status;
-    else delete map[key];
-    this.save(map);
+    save(map);
     return map;
-  },
+  }
 
-  toggleSaved(jobId) {
-    if (jobId === undefined || jobId === null) return this.load();
-    const key = String(jobId);
-    const map = this.load();
-    if (map[key]) delete map[key];
-    else map[key] = "saved";
-    this.save(map);
-    return map;
-  },
-
-  savedIds() {
-    return Object.keys(this.load());
-  },
-
-  getSavedIds() {
-    return this.savedIds();
-  },
-
-  count() {
-    return Object.keys(this.load()).length;
-  },
-
-  clear() {
-    try {
-      localStorage.removeItem(STORAGE_KEY_SAVED);
-      window.dispatchEvent(new CustomEvent("jf:saved-jobs-changed", { detail: { map: {} } }));
-    } catch (e) {
-      console.warn("Failed to clear saved jobs", e);
+  function toggle(id) {
+    const key = String(id);
+    const map = load();
+    if (map[key]) {
+      delete map[key];
+      save(map);
+      return false;
     }
-  },
+    map[key] = "saved";
+    save(map);
+    return true;
+  }
 
-  // ---------- Custom jobs (employer portal) ----------
-  loadCustomJobs() {
+  function count() {
+    return Object.keys(load()).length;
+  }
+
+  function getAllIds() {
+    return Object.keys(load());
+  }
+
+  function loadCustomJobs() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY_CUSTOM);
-      if (!raw) return [];
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch (e) {
-      console.warn("Failed to read custom jobs", e);
+      const list = JSON.parse(localStorage.getItem(CUSTOM_JOBS_KEY) || "[]");
+      return Array.isArray(list) ? list : [];
+    } catch {
       return [];
     }
-  },
-
-  saveCustomJobs(jobs) {
-    try {
-      localStorage.setItem(STORAGE_KEY_CUSTOM, JSON.stringify(jobs));
-    } catch (e) {
-      console.warn("Failed to write custom jobs", e);
-    }
-  },
-
-  addCustomJob(job) {
-    const all = this.loadCustomJobs();
-    all.push(job);
-    this.saveCustomJobs(all);
-    return all;
-  },
-
-  /** Delete a custom posted job by id */
-  deleteCustomJob(id) {
-    const all = this.loadCustomJobs();
-    const filtered = all.filter((job) => String(job.id) !== String(id));
-    this.saveCustomJobs(filtered);
-    return filtered;
-  },
-
-  // ---------- Theme ----------
-  getTheme() {
-    try {
-      return localStorage.getItem(STORAGE_KEY_THEME) || "light";
-    } catch (e) {
-      return "light";
-    }
-  },
-
-  setTheme(theme) {
-    try { localStorage.setItem(STORAGE_KEY_THEME, theme); }
-    catch (e) { /* ignore */ }
   }
-};
 
-window.SavedStorage = SavedStorage;
+  function saveCustomJobs(list) {
+    localStorage.setItem(CUSTOM_JOBS_KEY, JSON.stringify(Array.isArray(list) ? list : []));
+  }
+
+  function addCustomJob(job) {
+    const list = loadCustomJobs();
+    list.unshift(job);
+    saveCustomJobs(list);
+    return list;
+  }
+
+  function deleteCustomJob(id) {
+    const list = loadCustomJobs().filter((j) => String(j.id) !== String(id));
+    saveCustomJobs(list);
+    return list;
+  }
+
+  function getTheme() {
+    return localStorage.getItem(THEME_KEY) || localStorage.getItem("jf_theme") || "light";
+  }
+
+  function setTheme(theme) {
+    localStorage.setItem(THEME_KEY, theme);
+    localStorage.setItem("jf_theme", theme);
+  }
+
+  return {
+    getSavedKey,
+    load,
+    save,
+    isSaved,
+    getStatus,
+    setStatus,
+    toggle,
+    count,
+    getAllIds,
+    loadCustomJobs,
+    saveCustomJobs,
+    addCustomJob,
+    deleteCustomJob,
+    getTheme,
+    setTheme
+  };
+})();
