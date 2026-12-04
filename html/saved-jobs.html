@@ -233,11 +233,8 @@
   <script src="../js/core/api.js"></script>
   <script src="../js/core/auth.js"></script>
   <script>
-    const SAVED_KEY = "jf_saved_jobs";
-    const CUSTOM_JOBS_KEY = "jf_custom_jobs";
-
     const themeBtn = document.getElementById("theme-toggle");
-    const isStoredDark = (window.SavedStorage && SavedStorage.getTheme && SavedStorage.getTheme() === "dark") || localStorage.getItem("jf_theme") === "dark";
+    const isStoredDark = (window.SavedStorage && SavedStorage.getTheme && SavedStorage.getTheme() === "dark") || localStorage.getItem("jobfinder_theme") === "dark" || localStorage.getItem("jf_theme") === "dark";
     if (isStoredDark) {
       document.documentElement.classList.add("dark-mode");
       document.body.classList.add("dark-mode");
@@ -262,54 +259,52 @@
         .replace(/"/g, "&quot;");
     }
 
-    function getSavedIds() {
-      if (window.SavedStorage && typeof SavedStorage.getSavedIds === "function") {
-        return SavedStorage.getSavedIds().map(String);
+    function getSavedMap() {
+      if (window.SavedStorage && typeof SavedStorage.load === "function") {
+        return SavedStorage.load();
       }
       try {
-        const raw = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
-        return Array.isArray(raw) ? raw.map(String) : [];
+        const raw = JSON.parse(localStorage.getItem("jobfinder_saved") || "{}");
+        return raw && typeof raw === "object" ? raw : {};
       } catch {
-        return [];
+        return {};
       }
     }
 
     function removeSavedId(id) {
-      const target = String(id);
-      if (window.SavedStorage && typeof SavedStorage.removeSaved === "function") {
-        SavedStorage.removeSaved(target);
-      } else if (window.SavedStorage && typeof SavedStorage.toggleSaved === "function") {
-        if (getSavedIds().includes(target)) SavedStorage.toggleSaved(target);
+      if (window.SavedStorage && typeof SavedStorage.setStatus === "function") {
+        SavedStorage.setStatus(id, null);
+        return;
       }
-      const next = getSavedIds().filter((item) => String(item) !== target);
-      localStorage.setItem(SAVED_KEY, JSON.stringify(next));
-      if (window.SavedStorage && typeof SavedStorage.setSavedIds === "function") {
-        SavedStorage.setSavedIds(next);
-      }
-    }
-
-    function getCustomJobs() {
-      try {
-        const list = JSON.parse(localStorage.getItem(CUSTOM_JOBS_KEY) || "[]");
-        return Array.isArray(list) ? list : [];
-      } catch {
-        return [];
-      }
+      const map = getSavedMap();
+      delete map[String(id)];
+      localStorage.setItem("jobfinder_saved", JSON.stringify(map));
     }
 
     async function getAllAvailableJobs() {
-      let apiJobs = [];
-      if (window.JobAPI && typeof JobAPI.getJobs === "function") {
+      const jobs = [];
+
+      if (window.SavedStorage && typeof SavedStorage.loadCustomJobs === "function") {
+        const custom = SavedStorage.loadCustomJobs();
+        if (Array.isArray(custom)) jobs.push(...custom);
+      }
+
+      if (window.JobAPI) {
         try {
-          const result = await JobAPI.getJobs();
-          if (Array.isArray(result)) apiJobs = result;
+          if (typeof JobAPI.getJobs === "function") {
+            const res = await JobAPI.getJobs();
+            if (Array.isArray(res)) jobs.push(...res);
+          } else if (typeof JobAPI.fetchJobs === "function") {
+            const res = await JobAPI.fetchJobs();
+            if (Array.isArray(res)) jobs.push(...res);
+          }
         } catch {
-          apiJobs = [];
+          // Ignore API fetch errors if offline or mocked
         }
       }
-      const customJobs = getCustomJobs();
+
       const map = new Map();
-      [...customJobs, ...apiJobs].forEach((job) => {
+      jobs.forEach((job) => {
         if (job && job.id !== undefined && job.id !== null) {
           map.set(String(job.id), job);
         }
@@ -320,7 +315,8 @@
     async function renderSavedJobs() {
       const listEl = document.getElementById("saved-jobs-list");
       const badgeEl = document.getElementById("saved-count-badge");
-      const savedIds = getSavedIds();
+      const savedMap = getSavedMap();
+      const savedIds = Object.keys(savedMap);
       if (badgeEl) badgeEl.textContent = String(savedIds.length);
 
       if (!savedIds.length) {
@@ -341,6 +337,7 @@
 
       listEl.innerHTML = savedIds
         .map((id) => {
+          const status = savedMap[id];
           const job = jobMap.get(String(id));
           if (!job) {
             return `
@@ -352,6 +349,9 @@
                   </div>
                   <button type="button" class="btn-remove" data-remove-id="${escapeHtml(id)}">Remove</button>
                 </div>
+                <div class="saved-tags">
+                  ${status && status !== "saved" ? `<span class="saved-tag">${escapeHtml(status)}</span>` : ""}
+                </div>
                 <div class="saved-actions">
                   <a href="../jobs.html" class="btn-view-job">Open in Job Board</a>
                 </div>
@@ -360,6 +360,12 @@
           }
 
           const locationText = job.locationName || job.location || "Metro Cebu";
+          const payText =
+            job.pay ||
+            (job.salaryMin != null && job.salaryMax != null
+              ? `PHP ${Number(job.salaryMin).toLocaleString()} - ${Number(job.salaryMax).toLocaleString()}`
+              : "");
+
           return `
             <article class="saved-card">
               <div class="saved-card-top">
@@ -371,9 +377,10 @@
               </div>
               ${job.description ? `<p class="saved-desc">${escapeHtml(job.description)}</p>` : ""}
               <div class="saved-tags">
+                ${status && status !== "saved" ? `<span class="saved-tag">${escapeHtml(status)}</span>` : ""}
                 ${job.type ? `<span class="saved-tag">${escapeHtml(job.type)}</span>` : ""}
                 ${job.setup ? `<span class="saved-tag">${escapeHtml(job.setup)}</span>` : ""}
-                ${job.pay ? `<span class="saved-tag">${escapeHtml(job.pay)}</span>` : ""}
+                ${payText ? `<span class="saved-tag">${escapeHtml(payText)}</span>` : ""}
               </div>
               <div class="saved-actions">
                 <a href="../jobs.html?job=${encodeURIComponent(String(job.id))}" class="btn-view-job">View Details &amp; Map</a>
@@ -392,7 +399,7 @@
     }
 
     window.addEventListener("storage", (e) => {
-      if (e.key === SAVED_KEY || e.key === null) {
+      if (e.key === "jobfinder_saved" || e.key === null) {
         renderSavedJobs();
       }
     });
