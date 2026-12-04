@@ -1,5 +1,5 @@
 // File: js/core/auth.js
-// Renders signed-in user state in the navbar and routes Sign Out to the proper login.html path
+// Renders signed-in user state in the navbar and intercepts Sign Out to prevent broken redirects
 
 (() => {
   function escapeHtml(str) {
@@ -29,6 +29,33 @@
     return `html/login.html?redirect=${encodeURIComponent("../" + currentFile)}`;
   }
 
+  function handleSignOut(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      e.stopPropagation();
+    }
+    localStorage.removeItem("jf_user_profile");
+    window.location.replace(getLoginHref());
+  }
+
+  // Capture-phase listener overrides any broken Sign Out handler in home.js
+  document.addEventListener(
+    "click",
+    (e) => {
+      const btn = e.target.closest("#navbar-signout-btn, #sign-out-btn, [data-action='signout']");
+      if (btn) {
+        handleSignOut(e);
+        return;
+      }
+      const anyButton = e.target.closest("button, a");
+      if (anyButton && anyButton.textContent && anyButton.textContent.trim().toLowerCase() === "sign out") {
+        handleSignOut(e);
+      }
+    },
+    true
+  );
+
   function renderAuthNavbar() {
     const authContainer = document.getElementById("auth-container");
     if (!authContainer) return;
@@ -46,15 +73,7 @@
         </div>
       `;
 
-      const signOutBtn = document.getElementById("navbar-signout-btn");
-      if (signOutBtn) {
-        signOutBtn.addEventListener("click", (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          localStorage.removeItem("jf_user_profile");
-          window.location.replace(getLoginHref());
-        });
-      }
+      document.getElementById("navbar-signout-btn")?.addEventListener("click", handleSignOut);
       return;
     }
 
